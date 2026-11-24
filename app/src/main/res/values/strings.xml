@@ -74,7 +74,23 @@
     <string name="error_server">TMDB şu an yanıt veremiyor. Biraz sonra tekrar dene.</string>
     <string name="error_unknown">Beklenmeyen bir hata oluştu.</string>
 
-    <!-- Yer tutucular: her biri kendi adımında gerçek ekranla değişecek -->
-    <string name="placeholder_profile">İstatistiklerin, beğenilerin ve izleme listen burada olacak.</string>
-    <string name="placeholder_step">%1$d. ADIMDA GELİYOR</string>
+    <!-- Profil -->
+    <string name="profile_title">PROFİLİN</string>
+    <string name="profile_tab_stats">İstatistik</string>
+    <string name="profile_tab_liked">Beğeni %1$d</string>
+    <string name="profile_tab_watchlist">İzlenecek %1$d</string>
+    <string name="profile_liked_empty">Beğendiğin filmler burada toplanır. Bir filmin detayında “Beğen”e dokun.</string>
+    <string name="profile_watchlist_empty">İzlemek istediklerin burada toplanır. Bir filmin detayında “İzlenecek”e dokun.</string>
+    <string name="stats_total">TOPLAM</string>
+    <string name="stats_year">BU YIL</string>
+    <string name="stats_average">ORT. PUAN</string>
+    <string name="stats_empty">Günlüğüne ilk filmi ekleyince istatistiklerin burada belirir.</string>
+    <string name="stats_distinct">%1$d farklı film</string>
+    <string name="stats_top_genre">En çok izlediğin tür: %1$s</string>
+    <string name="stats_ratings">PUAN DAĞILIMI</string>
+    <string name="stats_rating_bar">%1$s yıldız: %2$d kayıt</string>
+    <string name="stats_months">SON 12 AY</string>
+    <string name="stats_month_bar">%1$s: %2$d kayıt</string>
+    <string name="about_title">Hakkında</string>
+    <string name="about_tmdb">This product uses the TMDB API but is not endorsed or certified by TMDB.</string>
 </resources>

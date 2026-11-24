@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Upsert
+import com.bil403.iz.data.local.entity.MovieEntity
 import com.bil403.iz.data.local.entity.UserMovieStateEntity
 import kotlinx.coroutines.flow.Flow
 
@@ -15,6 +16,27 @@ interface LibraryDao {
 
     @Query("SELECT * FROM user_movie_state WHERE movie_id = :movieId")
     suspend fun find(movieId: Int): UserMovieStateEntity?
+
+    /** İndeksli sütunlar üzerinden süzme: tablo baştan sona taranmaz (Hafta 4: @Index). */
+    @Query(
+        """
+        SELECT m.* FROM movies AS m
+        INNER JOIN user_movie_state AS s ON s.movie_id = m.id
+        WHERE s.is_liked = 1
+        ORDER BY s.liked_at DESC
+        """,
+    )
+    fun observeLiked(): Flow<List<MovieEntity>>
+
+    @Query(
+        """
+        SELECT m.* FROM movies AS m
+        INNER JOIN user_movie_state AS s ON s.movie_id = m.id
+        WHERE s.in_watchlist = 1
+        ORDER BY s.watchlisted_at DESC
+        """,
+    )
+    fun observeWatchlist(): Flow<List<MovieEntity>>
 
     @Upsert
     suspend fun upsert(state: UserMovieStateEntity)

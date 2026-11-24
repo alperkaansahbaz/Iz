@@ -2,18 +2,16 @@ package com.bil403.iz.ui.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavController
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import com.bil403.iz.R
-import com.bil403.iz.ui.common.PlaceholderScreen
 import com.bil403.iz.ui.detail.DetailScreen
 import com.bil403.iz.ui.diary.DiaryEditorScreen
 import com.bil403.iz.ui.diary.DiaryScreen
 import com.bil403.iz.ui.discover.DiscoverScreen
+import com.bil403.iz.ui.profile.ProfileScreen
 import com.bil403.iz.ui.search.SearchScreen
 
 /**
@@ -43,7 +41,7 @@ fun IzNavHost(
             )
         }
         composable<ProfileRoute> {
-            PlaceholderScreen(stringResource(R.string.tab_profile), stringResource(R.string.placeholder_profile), step = 6)
+            ProfileScreen(onMovieClick = { movieId -> navController.navigate(DetailRoute(movieId)) })
         }
         composable<DetailRoute> {
             // Film kimliğini DetailViewModel'in Factory'si, SavedStateHandle.toRoute() ile okur.
