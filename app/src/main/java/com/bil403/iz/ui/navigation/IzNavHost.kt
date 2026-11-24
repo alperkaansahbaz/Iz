@@ -2,11 +2,17 @@ package com.bil403.iz.ui.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
 import androidx.navigation.NavController
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.toRoute
+import com.bil403.iz.domain.model.BrowseKind
+import com.bil403.iz.ui.browse.BrowseListScreen
+import com.bil403.iz.ui.browse.BrowsePickerScreen
+import com.bil403.iz.ui.browse.titleRes
 import com.bil403.iz.ui.detail.DetailScreen
 import com.bil403.iz.ui.diary.DiaryEditorScreen
 import com.bil403.iz.ui.diary.DiaryScreen
@@ -32,7 +38,31 @@ fun IzNavHost(
             DiscoverScreen(onMovieClick = { movieId -> navController.navigate(DetailRoute(movieId)) })
         }
         composable<SearchRoute> {
-            SearchScreen(onMovieClick = { movieId -> navController.navigate(DetailRoute(movieId)) })
+            val resources = LocalResources.current
+            SearchScreen(
+                onMovieClick = { movieId -> navController.navigate(DetailRoute(movieId)) },
+                onBrowse = { kind ->
+                    if (kind.needsOption) navController.navigate(BrowsePickerRoute(kind.name))
+                    else navController.navigate(BrowseListRoute(kind.name, "", resources.getString(kind.titleRes())))
+                },
+            )
+        }
+        composable<BrowsePickerRoute> { entry ->
+            val kind = BrowseKind.valueOf(entry.toRoute<BrowsePickerRoute>().kind)
+            BrowsePickerScreen(
+                kind = kind,
+                onBack = { navController.popBackStack() },
+                onOptionClick = { option ->
+                    navController.navigate(BrowseListRoute(kind.name, option.value, option.label))
+                },
+            )
+        }
+        composable<BrowseListRoute> { entry ->
+            BrowseListScreen(
+                title = entry.toRoute<BrowseListRoute>().title,
+                onBack = { navController.popBackStack() },
+                onMovieClick = { movieId -> navController.navigate(DetailRoute(movieId)) },
+            )
         }
         composable<DiaryRoute> {
             DiaryScreen(

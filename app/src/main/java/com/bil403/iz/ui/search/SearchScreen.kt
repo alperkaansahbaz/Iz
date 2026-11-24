@@ -40,7 +40,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.bil403.iz.R
+import com.bil403.iz.domain.model.BrowseKind
 import com.bil403.iz.domain.model.Movie
+import com.bil403.iz.ui.browse.BrowseHome
 import com.bil403.iz.ui.common.ErrorView
 import com.bil403.iz.ui.common.LoadingView
 import com.bil403.iz.ui.components.PosterCard
@@ -51,9 +53,11 @@ import java.util.Locale
 @Composable
 fun SearchScreen(
     onMovieClick: (Int) -> Unit,
+    onBrowse: (BrowseKind) -> Unit,
     viewModel: SearchViewModel = viewModel(factory = SearchViewModel.Factory),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val recentSearches by viewModel.recentSearches.collectAsStateWithLifecycle()
     // rememberSaveable: ekran dönse de süreç ölüp dirilse de yazılan metin kaybolmaz (Hafta 2).
     var query by rememberSaveable { mutableStateOf("") }
 
@@ -64,8 +68,21 @@ fun SearchScreen(
         query = query,
         state = state,
         onQueryChange = { query = it },
-        onMovieClick = onMovieClick,
+        onSubmit = { viewModel.saveToHistory(query) },
+        onMovieClick = { movieId ->
+            viewModel.saveToHistory(query)
+            onMovieClick(movieId)
+        },
         onRetry = viewModel::retry,
+        idleContent = {
+            BrowseHome(
+                recentSearches = recentSearches,
+                onRecentClick = { query = it },
+                onRecentRemove = viewModel::removeFromHistory,
+                onRecentClear = viewModel::clearHistory,
+                onKindClick = onBrowse,
+            )
+        },
     )
 }
 
@@ -75,17 +92,19 @@ fun SearchContent(
     query: String,
     state: SearchUiState,
     onQueryChange: (String) -> Unit,
+    onSubmit: () -> Unit,
     onMovieClick: (Int) -> Unit,
     onRetry: () -> Unit,
+    idleContent: @Composable () -> Unit,
 ) {
     Column(
         Modifier
             .fillMaxSize()
             .imePadding(),
     ) {
-        SearchField(query, onQueryChange)
+        SearchField(query, onQueryChange, onSubmit)
         when (state) {
-            SearchUiState.Idle -> MessageView(stringResource(R.string.search_idle))
+            SearchUiState.Idle -> idleContent()
             SearchUiState.Loading -> LoadingView()
             is SearchUiState.Empty -> MessageView(stringResource(R.string.search_empty, state.query))
             is SearchUiState.Error -> ErrorView(state.error, onRetry)
@@ -95,7 +114,7 @@ fun SearchContent(
 }
 
 @Composable
-private fun SearchField(query: String, onQueryChange: (String) -> Unit) {
+private fun SearchField(query: String, onQueryChange: (String) -> Unit, onSubmit: () -> Unit) {
     val focusManager = LocalFocusManager.current
     OutlinedTextField(
         value = query,
@@ -115,8 +134,8 @@ private fun SearchField(query: String, onQueryChange: (String) -> Unit) {
         singleLine = true,
         shape = MaterialTheme.shapes.small,
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-        // Arama zaten kendiliğinden başlıyor; klavyedeki tuş sadece klavyeyi kapatır.
-        keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
+        // Arama zaten kendiliğinden başlıyor; klavyedeki tuş klavyeyi kapatır ve aramayı geçmişe yazar.
+        keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus(); onSubmit() }),
     )
 }
 
@@ -189,7 +208,7 @@ private fun SearchPreview() {
             SearchContent(
                 query = "örnek",
                 state = SearchUiState.Success(List(3) { Movie(it, "Örnek Film $it", "", null, null, null, 7.5, emptyList()) }),
-                onQueryChange = {}, onMovieClick = {}, onRetry = {},
+                onQueryChange = {}, onSubmit = {}, onMovieClick = {}, onRetry = {}, idleContent = {},
             )
         }
     }

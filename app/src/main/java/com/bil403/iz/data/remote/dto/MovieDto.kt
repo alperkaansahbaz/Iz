@@ -25,4 +25,17 @@ data class MovieDto(
 data class MoviePageDto(
     @SerializedName("page") val page: Int?,
     @SerializedName("results") val results: List<MovieDto>?,
+    @SerializedName("total_pages") val totalPages: Int? = null,
+)
+
+/** Türkiye'deki yayın platformları (TMDB bu bilgiyi JustWatch'tan alır). */
+data class WatchProviderListDto(
+    @SerializedName("results") val results: List<WatchProviderDto>?,
+)
+
+data class WatchProviderDto(
+    @SerializedName("provider_id") val id: Int?,
+    @SerializedName("provider_name") val name: String?,
+    @SerializedName("logo_path") val logoPath: String?,
+    @SerializedName("display_priority") val priority: Int?,
 )

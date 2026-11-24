@@ -24,6 +24,12 @@ import kotlin.reflect.KClass
 /** entryId = 0: yeni kayıt. Doluysa var olan kaydın düzenlenmesi. */
 @Serializable data class DiaryEditorRoute(val movieId: Int, val entryId: Long = 0)
 
+/** Göz at: seçenek listesi (hangi tür, hangi yıl). kind = BrowseKind adı. */
+@Serializable data class BrowsePickerRoute(val kind: String)
+
+/** Göz at: film listesi. Başlık da rotada taşınır, ekran hemen çizilir. */
+@Serializable data class BrowseListRoute(val kind: String, val value: String, val title: String)
+
 /**
  * Alt menüdeki 4 sekme. enum: sekme sayısı sabit ve derleyici tamamını bilir.
  * Yeni bir sekme eklemek = buraya bir satır eklemek.

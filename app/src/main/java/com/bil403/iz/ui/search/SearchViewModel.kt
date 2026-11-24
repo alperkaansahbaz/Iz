@@ -8,6 +8,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.bil403.iz.IzApplication
 import com.bil403.iz.domain.model.DataResult
 import com.bil403.iz.domain.repository.MovieRepository
+import com.bil403.iz.domain.repository.SearchHistoryRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.Flow
@@ -23,9 +24,16 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
 @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
-class SearchViewModel(private val movieRepository: MovieRepository) : ViewModel() {
+class SearchViewModel(
+    private val movieRepository: MovieRepository,
+    private val historyRepository: SearchHistoryRepository,
+) : ViewModel() {
+
+    val recentSearches: StateFlow<List<String>> = historyRepository.observe()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     private val query = MutableStateFlow("")
     private val retryCount = MutableStateFlow(0)
@@ -56,6 +64,23 @@ class SearchViewModel(private val movieRepository: MovieRepository) : ViewModel(
         query.value = text
     }
 
+    /**
+     * Arama ancak bir sonuca dokunulunca ya da klavyeden onaylanınca geçmişe yazılır.
+     * Her duraksamada yazsaydık "ma", "mat", "matr" gibi yarım metinler birikirdi.
+     */
+    fun saveToHistory(text: String) {
+        if (text.trim().length < MIN_QUERY_LENGTH) return
+        viewModelScope.launch { historyRepository.add(text) }
+    }
+
+    fun removeFromHistory(text: String) {
+        viewModelScope.launch { historyRepository.remove(text) }
+    }
+
+    fun clearHistory() {
+        viewModelScope.launch { historyRepository.clear() }
+    }
+
     fun retry() {
         retryCount.update { it + 1 }
     }
@@ -77,7 +102,7 @@ class SearchViewModel(private val movieRepository: MovieRepository) : ViewModel(
         val Factory = viewModelFactory {
             initializer {
                 val app = this[APPLICATION_KEY] as IzApplication
-                SearchViewModel(app.container.movieRepository)
+                SearchViewModel(app.container.movieRepository, app.container.searchHistoryRepository)
             }
         }
     }

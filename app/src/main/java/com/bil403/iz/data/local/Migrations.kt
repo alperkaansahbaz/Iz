@@ -28,6 +28,16 @@ val MIGRATION_1_2 = object : Migration(1, 2) {
     }
 }
 
+/** Sürüm 3 → 4: son aramalar tablosu eklendi. */
+val MIGRATION_3_4 = object : Migration(3, 4) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `recent_searches` " +
+                "(`query` TEXT NOT NULL, `searched_at` INTEGER NOT NULL, PRIMARY KEY(`query`))",
+        )
+    }
+}
+
 /** Sürüm 2 → 3: günlük tablosu eklendi. */
 val MIGRATION_2_3 = object : Migration(2, 3) {
     override fun migrate(db: SupportSQLiteDatabase) {

@@ -18,7 +18,22 @@
     <!-- Arama -->
     <string name="search_hint">Film ara</string>
     <string name="search_clear">Aramayı temizle</string>
-    <string name="search_idle">En az iki harf yaz, sonuçlar kendiliğinden gelsin.</string>
+    <string name="recent_title">SON ARAMALAR</string>
+    <string name="recent_clear">Temizle</string>
+    <string name="recent_remove">%1$s aramasını sil</string>
+
+    <!-- Göz at -->
+    <string name="browse_title">GÖZ AT</string>
+    <string name="browse_now_playing">Vizyondakiler</string>
+    <string name="browse_upcoming">Yakında</string>
+    <string name="browse_top_rated">En yüksek puanlılar</string>
+    <string name="browse_popular">En popülerler</string>
+    <string name="browse_genre">Türe göre</string>
+    <string name="browse_years">Yıla göre</string>
+    <string name="browse_language">Dile göre</string>
+    <string name="browse_provider">Platforma göre</string>
+    <string name="browse_provider_source">Platform bilgisi: JustWatch</string>
+    <string name="browse_empty">Bu başlıkta film bulunamadı.</string>
     <string name="search_empty">“%1$s” için film bulunamadı.</string>
 
     <!-- Film detayı -->

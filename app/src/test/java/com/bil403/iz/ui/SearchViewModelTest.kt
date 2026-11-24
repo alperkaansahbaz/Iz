@@ -3,6 +3,7 @@ package com.bil403.iz.ui
 import com.bil403.iz.domain.model.DataError
 import com.bil403.iz.domain.model.DataResult
 import com.bil403.iz.fake.FakeMovieRepository
+import com.bil403.iz.fake.FakeSearchHistoryRepository
 import com.bil403.iz.fake.testMovie
 import com.bil403.iz.ui.search.SearchUiState
 import com.bil403.iz.ui.search.SearchViewModel
@@ -28,6 +29,20 @@ class SearchViewModelTest {
 
     private val dispatcher = StandardTestDispatcher()
     private val repository = FakeMovieRepository()
+    private val history = FakeSearchHistoryRepository()
+
+    @Test
+    fun `yazmak gecmise eklemez, onaylamak ekler`() = runTest(dispatcher) {
+        val vm = startViewModel()
+        vm.onQueryChange("matrix")
+        wait(1_000)
+        assertEquals(emptyList<String>(), history.items.value)
+
+        vm.saveToHistory("matrix")
+        vm.saveToHistory("m")           // Tek harf aranmaz, geçmişe de girmez
+        wait(1)
+        assertEquals(listOf("matrix"), history.items.value)
+    }
 
     @Before
     fun setUp() = Dispatchers.setMain(dispatcher)
@@ -36,7 +51,7 @@ class SearchViewModelTest {
     fun tearDown() = Dispatchers.resetMain()
 
     private fun TestScope.startViewModel(): SearchViewModel =
-        SearchViewModel(repository).also { vm ->
+        SearchViewModel(repository, history).also { vm ->
             backgroundScope.launch { vm.uiState.collect {} }
             runCurrent()
         }

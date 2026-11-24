@@ -3,9 +3,11 @@ package com.bil403.iz.data.remote
 import com.bil403.iz.data.remote.dto.GenreListDto
 import com.bil403.iz.data.remote.dto.MovieDetailDto
 import com.bil403.iz.data.remote.dto.MoviePageDto
+import com.bil403.iz.data.remote.dto.WatchProviderListDto
 import retrofit2.http.GET
 import retrofit2.http.Path
 import retrofit2.http.Query
+import retrofit2.http.QueryMap
 
 /**
  * TMDB uç noktaları (Hafta 5: Interface esnekliği). Gövdeleri biz yazmayız, Retrofit
@@ -31,6 +33,24 @@ interface TmdbApiService {
         @Query("include_adult") includeAdult: Boolean = false,
     ): MoviePageDto
 
+    /**
+     * @QueryMap: parametreler çalışma anında belli olur. Tür, yıl, dil, platform... hepsi
+     * tek uç noktaya farklı süzgeçlerle gider (Hafta 5: gelişmiş dinamik istek).
+     */
+    @GET("discover/movie")
+    suspend fun discover(
+        @QueryMap filters: Map<String, String>,
+        @Query("page") page: Int,
+        @Query("language") language: String = LANGUAGE,
+        @Query("include_adult") includeAdult: Boolean = false,
+    ): MoviePageDto
+
+    @GET("watch/providers/movie")
+    suspend fun watchProviders(
+        @Query("watch_region") region: String = REGION,
+        @Query("language") language: String = LANGUAGE,
+    ): WatchProviderListDto
+
     @GET("genre/movie/list")
     suspend fun genres(@Query("language") language: String = LANGUAGE): GenreListDto
 
@@ -49,5 +69,6 @@ interface TmdbApiService {
     companion object {
         const val BASE_URL = "https://api.themoviedb.org/3/"
         const val LANGUAGE = "tr-TR"
+        const val REGION = "TR"
     }
 }
