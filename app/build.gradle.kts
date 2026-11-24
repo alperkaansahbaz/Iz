@@ -39,9 +39,10 @@ android {
 
     buildTypes {
         release {
+            // Şablondaki kısmi R8 küçültmesi (yalnızca androidx/kotlin paketleri) release'i açılışta
+            // IllegalAccessError ile çökertiyordu. Uygulama yayınlanmadığı için küçültme kapalı.
             optimization {
-                enable = true
-                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
+                enable = false
             }
         }
     }
