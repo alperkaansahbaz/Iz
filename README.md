@@ -6,14 +6,16 @@ Kişisel film günlüğü uygulaması. BİL-403 Mobil Sistemlerde Uygulama Geli�
 
 ## Özellikler
 
-- **Keşfet:** haftanın trendleri, popüler filmler, türe göre anlık süzme
-- **Ara:** yazdıkça sonuç gelir
+- **Keşfet:** kaydırılan vitrin, haftanın trendleri, popüler filmler, türe göre anlık süzme
+- **Ara ve Göz at:** yazdıkça sonuç gelir; vizyon, tür, yıl, dil ve platforma göre sayfalı listeler
 - **Detay:** özet, oyuncular, uygulama içinde fragman
 - **Günlük:** tarih, yarım yıldızlı puan ve inceleme; her kayıt bir bilet koçanı
+- **Listeler:** kendi listeni aç, filmleri sırala; bir film birden çok listede olabilir
 - **Profil:** istatistikler, grafikler, beğeniler ve izleme listesi
+- **Hesap:** cihaz içi kayıt, giriş ve misafir kullanımı; her hesabın verisi ayrı, şifre tuzlanmış PBKDF2 özeti olarak saklanır
+- **Ayarlar:** tema (Sistem, Açık, Bordo), ad ve şifre değiştirme, önbellek temizliği, hesap silme
 - **Çevrimdışı çalışma:** internet yokken kayıtlı bilgiler görünür, bağlantı gelince Keşfet kendini yeniler
 - **Şifreli DNS:** düz DNS sorgusunun engellendiği ağlarda da TMDB'ye ulaşır
-- Açık ve koyu tema
 
 ## Mimari
 
@@ -26,15 +28,19 @@ Compose ekranı  ── olaylar ──▶  ViewModel  ──▶  Repository (ara
 ```
 
 - **MVVM + tek yönlü veri akışı:** durum aşağı, olay yukarı.
-- **Tek doğru kaynak Room'dur.** Ağdan gelen film önce diske yazılır, ekran Room'un `Flow`'unu dinler. Bilinçli istisnalar: arama sonuçları ve detaydaki süre, oyuncular, fragman.
-- **API verisi ile kullanıcı verisi ayrı tablolarda.** Önbellek yenilenince günlük ve beğeniler etkilenmez.
+- **Tek doğru kaynak Room'dur.** Ağdan gelen film önce diske yazılır, ekran Room'un `Flow`'unu dinler. Bilinçli istisnalar: arama sonuçları, Göz at listeleri ve detaydaki süre, oyuncular, fragman.
+- **API verisi ile kullanıcı verisi ayrı tablolarda.** Önbellek yenilenince günlük, beğeniler ve listeler etkilenmez.
+- **Her kullanıcı sorgusu hesaba göre süzülür.** Hesap silinince verileri `CASCADE` ile silinir.
+- **Veritabanı sürüm 6:** beş göç (1→6) veri kaybetmeden ilerler, şemalar `app/schemas/` altındadır.
+- **Tema tercihi DataStore'dadır:** tek bir değer için tablo gerekmez.
 - **Elle bağımlılık enjeksiyonu:** `AppContainer` + `ViewModelProvider.Factory`.
 
 ```
 com.bil403.iz
-├── data      local (Room) · remote (Retrofit) · network · mapper · repository
-├── domain    model · repository (arayüzler) · StatsCalculator
-├── ui        theme · components · navigation · discover · search · detail · diary · profile
+├── data      local (Room) · remote (Retrofit) · network · security · mapper · repository
+├── domain    model · repository (arayüzler) · StatsCalculator · AccountValidator
+├── ui        theme · components · navigation · common · auth · discover · search · browse
+│             detail · diary · lists · profile · settings
 └── di        AppContainer
 ```
 
@@ -47,11 +53,14 @@ com.bil403.iz
 | 2 | Stateless bileşen, State Hoisting | `ui/components/StarRating.kt`, `IzBottomBar.kt` |
 | 2 | `LazyColumn` + `key`, `rememberSaveable` | `ui/diary/DiaryScreen.kt`, `ui/search/SearchScreen.kt` |
 | 2 | Tema, gece/gündüz | `ui/theme/` |
+| 2 | Kendi `Shape` ve `Modifier`'ımız, animasyon | `ui/components/TicketShapes.kt`, `Skeletons.kt` |
 | 3 | MVVM, `StateFlow`, `stateIn`, `combine` | `ui/discover/DiscoverViewModel.kt` |
 | 3 | `debounce`, `flatMapLatest` | `ui/search/SearchViewModel.kt` |
 | 3 | Dispatchers, Structured Concurrency | `ui/profile/ProfileViewModel.kt`, `data/repository/MovieRepositoryImpl.kt` |
+| 3 | `by viewModels()`, DataStore `Flow`'u | `MainActivity.kt`, `data/repository/SettingsRepositoryImpl.kt` |
 | 3 | Factory, elle DI, test edilebilirlik | `di/AppContainer.kt`, `app/src/test/` |
 | 4 | Entity, ForeignKey, Index, `@Relation` | `data/local/entity/` |
+| 4 | Çoka-çok ilişki, köprü tablo | `data/local/entity/UserListEntity.kt` |
 | 4 | DAO, `Flow`, `@Transaction`, `@Upsert` | `data/local/dao/` |
 | 4 | TypeConverter, Singleton, Migration | `data/local/` |
 | 4 | Repository sözleşmesi, SSOT, Mapper | `domain/repository/`, `data/repository/` |
@@ -85,4 +94,4 @@ Proje yolunda Türkçe karakter bulunmamalıdır.
 
 This product uses the TMDB API but is not endorsed or certified by TMDB.
 
-Film bilgileri ve görseller TMDB'den alınır. Yazı tipleri (Archivo, Inter, IBM Plex Mono) SIL Open Font License ile dağıtılır.
+Film bilgileri ve görseller TMDB'den, yayın platformu bilgileri JustWatch'tan (TMDB üzerinden) alınır. Yazı tipleri (Archivo, Inter, IBM Plex Mono) SIL Open Font License ile dağıtılır.
