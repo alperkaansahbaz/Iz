@@ -5,4 +5,11 @@
     <style name="Theme.Iz" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/window_background</item>
     </style>
+
+    <!-- Açılış ekranının teması. installSplashScreen() işi bitince postSplashScreenTheme'e geçer. -->
+    <style name="Theme.Iz.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash</item>
+        <item name="postSplashScreenTheme">@style/Theme.Iz</item>
+    </style>
 </resources>

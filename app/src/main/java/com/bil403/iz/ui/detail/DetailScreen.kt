@@ -61,10 +61,11 @@ import com.bil403.iz.domain.model.Movie
 import com.bil403.iz.domain.model.MovieDetail
 import com.bil403.iz.domain.model.Trailer
 import com.bil403.iz.ui.common.ErrorView
-import com.bil403.iz.ui.common.LoadingView
 import com.bil403.iz.ui.common.messageRes
+import com.bil403.iz.ui.common.scoreText
+import com.bil403.iz.ui.components.DetailSkeleton
+import com.bil403.iz.ui.components.MovieTicket
 import com.bil403.iz.ui.theme.IzTheme
-import java.util.Locale
 
 private const val BACKDROP_BASE_URL = "https://image.tmdb.org/t/p/w780"
 private const val PROFILE_BASE_URL = "https://image.tmdb.org/t/p/w185"
@@ -99,7 +100,7 @@ fun DetailContent(
 ) {
     Box(Modifier.fillMaxSize()) {
         when (state) {
-            DetailUiState.Loading -> LoadingView()
+            DetailUiState.Loading -> DetailSkeleton()
             is DetailUiState.Error -> ErrorView(state.error, onRetry)
             is DetailUiState.Success -> MovieBody(
                 state = state,
@@ -145,18 +146,24 @@ private fun MovieBody(
             modifier = Modifier.padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(state.movie.title, style = MaterialTheme.typography.headlineMedium)
-            Text(
-                text = metaLine(state.movie, detail),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            if (state.movie.voteAverage > 0) {
+            MovieTicket(state.movie.title, state.movie.posterPath, posterWidth = 92.dp) {
                 Text(
-                    text = stringResource(R.string.detail_score, String.format(Locale.forLanguageTag("tr"), "%.1f", state.movie.voteAverage)),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.primary,
+                    text = state.movie.title,
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
+                Text(
+                    text = metaLine(state.movie, detail),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                state.movie.scoreText()?.let { score ->
+                    Text(
+                        text = stringResource(R.string.detail_score, score),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
             }
             LibraryButtons(state.library, onLikeClick, onWatchlistClick)
             Button(
@@ -222,7 +229,7 @@ private fun TrailerHeader(movie: Movie, trailer: Trailer?) {
                 .fillMaxSize()
                 .background(
                     Brush.verticalGradient(
-                        0.55f to Color.Transparent,
+                        0.7f to Color.Transparent,
                         1f to MaterialTheme.colorScheme.background,
                     ),
                 ),
@@ -230,11 +237,11 @@ private fun TrailerHeader(movie: Movie, trailer: Trailer?) {
         if (trailer != null) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 if (hasFailed) {
-                    Button(onClick = { context.openInYouTube(trailer.youtubeKey) }) {
+                    Button(onClick = { context.openInYouTube(trailer.youtubeKey) }, shape = MaterialTheme.shapes.small) {
                         Text(stringResource(R.string.detail_open_youtube))
                     }
                 } else {
-                    Button(onClick = { isPlaying = true }) {
+                    Button(onClick = { isPlaying = true }, shape = MaterialTheme.shapes.small) {
                         Icon(painterResource(R.drawable.ic_play), contentDescription = null, Modifier.size(18.dp))
                         Text(stringResource(R.string.detail_play_trailer), Modifier.padding(start = 8.dp))
                     }

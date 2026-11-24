@@ -1,6 +1,7 @@
 package com.bil403.iz.ui.discover
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -10,12 +11,14 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -29,10 +32,12 @@ import com.bil403.iz.domain.model.DataError
 import com.bil403.iz.domain.model.Genre
 import com.bil403.iz.domain.model.Movie
 import com.bil403.iz.ui.common.ErrorView
-import com.bil403.iz.ui.common.LoadingView
 import com.bil403.iz.ui.common.messageRes
+import com.bil403.iz.ui.components.DiscoverSkeleton
+import com.bil403.iz.ui.components.FeaturedPager
 import com.bil403.iz.ui.components.GenreChips
 import com.bil403.iz.ui.components.PosterCard
+import com.bil403.iz.ui.components.PosterTicket
 import com.bil403.iz.ui.theme.IzTheme
 
 private const val GRID_COLUMNS = 3
@@ -62,7 +67,7 @@ fun DiscoverContent(
     onRetry: () -> Unit,
 ) {
     when (state) {
-        DiscoverUiState.Loading -> LoadingView()
+        DiscoverUiState.Loading -> DiscoverSkeleton()
         is DiscoverUiState.Error -> ErrorView(state.error, onRetry)
         is DiscoverUiState.Success -> DiscoverLists(state, onMovieClick, onGenreSelected, onRetry)
     }
@@ -95,9 +100,18 @@ private fun DiscoverLists(
         item(key = "genres") {
             GenreChips(state.genres, state.selectedGenreId, onGenreSelected)
         }
+        if (state.featured.isNotEmpty()) {
+            item(key = "featured") {
+                // Liste yenilenince (önbellek -> güncel sıra ya da tür değişimi) şerit baştan başlasın.
+                // Yoksa kaydırma, eski listenin ilk filmine tutunup ortada bir yerde açılıyordu.
+                key(state.featured.ids()) { FeaturedSection(state.featured, state.genres, onMovieClick) }
+            }
+        }
         if (state.trending.isNotEmpty()) {
             item(key = "trending_header") { SectionHeader(stringResource(R.string.discover_trending)) }
-            item(key = "trending") { TrendingRow(state.trending, onMovieClick) }
+            item(key = "trending") {
+                key(state.trending.ids()) { TrendingRow(state.trending, onMovieClick) }
+            }
         }
         if (popularRows.isNotEmpty()) {
             item(key = "popular_header") { SectionHeader(stringResource(R.string.discover_popular)) }
@@ -109,6 +123,41 @@ private fun DiscoverLists(
     }
 }
 
+private fun List<Movie>.ids(): List<Int> = map { it.id }
+
+@Composable
+private fun FeaturedSection(movies: List<Movie>, genres: List<Genre>, onMovieClick: (Int) -> Unit) {
+    val pagerState = rememberPagerState { movies.size }
+    val genreNames = remember(genres) { genres.associate { it.id to it.name } }
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(end = 16.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            SectionHeader(stringResource(R.string.discover_featured))
+            if (movies.size > 1) {
+                Text(
+                    text = stringResource(
+                        R.string.discover_featured_position,
+                        (pagerState.currentPage + 1).coerceAtMost(movies.size),
+                        movies.size,
+                    ),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
+        }
+        FeaturedPager(
+            movies = movies,
+            genreName = { movie -> movie.genreIds.firstNotNullOfOrNull { genreNames[it] } },
+            pagerState = pagerState,
+            onMovieClick = onMovieClick,
+        )
+    }
+}
+
 @Composable
 private fun TrendingRow(movies: List<Movie>, onMovieClick: (Int) -> Unit) {
     LazyRow(
@@ -116,12 +165,7 @@ private fun TrendingRow(movies: List<Movie>, onMovieClick: (Int) -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         items(movies, key = { it.id }) { movie ->
-            PosterCard(
-                title = movie.title,
-                posterPath = movie.posterPath,
-                onClick = { onMovieClick(movie.id) },
-                modifier = Modifier.width(132.dp),
-            )
+            PosterTicket(movie, onClick = { onMovieClick(movie.id) }, modifier = Modifier.width(132.dp))
         }
     }
 }
@@ -190,7 +234,7 @@ private fun DiscoverPreview() {
     IzTheme {
         Surface {
             DiscoverContent(
-                state = DiscoverUiState.Success(movies, movies, listOf(Genre(1, "Dram")), 1, DataError.NO_CONNECTION),
+                state = DiscoverUiState.Success(movies, movies, movies, listOf(Genre(1, "Dram")), 1, DataError.NO_CONNECTION),
                 onMovieClick = {},
                 onGenreSelected = {},
                 onRetry = {},

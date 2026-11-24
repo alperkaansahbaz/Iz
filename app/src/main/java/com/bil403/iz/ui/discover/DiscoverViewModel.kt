@@ -108,8 +108,13 @@ class DiscoverViewModel(
         val availableGenres = genres.filter { it.id in presentIds }
         val activeId = genreId?.takeIf { id -> availableGenres.any { it.id == id } }
 
+        val filteredTrending = trending.filterByGenre(activeId)
+        // Geniş görseli olmayan film vitrine çıkmaz, sıradan listede kalır.
+        val featured = filteredTrending.filter { it.backdropPath != null }.take(FEATURED_COUNT)
+
         return DiscoverUiState.Success(
-            trending = trending.filterByGenre(activeId),
+            featured = featured,
+            trending = filteredTrending - featured.toSet(),
             popular = popular.filterByGenre(activeId),
             genres = availableGenres,
             selectedGenreId = activeId,
@@ -121,6 +126,8 @@ class DiscoverViewModel(
         if (genreId == null) this else filter { genreId in it.genreIds }
 
     companion object {
+        const val FEATURED_COUNT = 5
+
         /** ViewModel'e parametre vermenin resmi yolu (Hafta 3: ViewModelProvider.Factory). */
         val Factory = viewModelFactory {
             initializer {

@@ -1,16 +1,13 @@
 package com.bil403.iz.ui.search
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardActions
@@ -44,10 +41,10 @@ import com.bil403.iz.domain.model.BrowseKind
 import com.bil403.iz.domain.model.Movie
 import com.bil403.iz.ui.browse.BrowseHome
 import com.bil403.iz.ui.common.ErrorView
-import com.bil403.iz.ui.common.LoadingView
-import com.bil403.iz.ui.components.PosterCard
+import com.bil403.iz.ui.common.scoreText
+import com.bil403.iz.ui.components.MovieTicket
+import com.bil403.iz.ui.components.TicketListSkeleton
 import com.bil403.iz.ui.theme.IzTheme
-import java.util.Locale
 
 /** STATEFUL kapsayıcı. */
 @Composable
@@ -105,7 +102,7 @@ fun SearchContent(
         SearchField(query, onQueryChange, onSubmit)
         when (state) {
             SearchUiState.Idle -> idleContent()
-            SearchUiState.Loading -> LoadingView()
+            SearchUiState.Loading -> TicketListSkeleton()
             is SearchUiState.Empty -> MessageView(stringResource(R.string.search_empty, state.query))
             is SearchUiState.Error -> ErrorView(state.error, onRetry)
             is SearchUiState.Success -> ResultList(state.movies, onMovieClick)
@@ -151,36 +148,26 @@ private fun ResultList(movies: List<Movie>, onMovieClick: (Int) -> Unit) {
 
 @Composable
 private fun ResultRow(movie: Movie, onClick: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick),
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        PosterCard(movie.title, movie.posterPath, onClick, Modifier.width(64.dp))
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(
-                text = movie.title,
-                style = MaterialTheme.typography.titleMedium,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                text = resultMeta(movie),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+    MovieTicket(movie.title, movie.posterPath, posterWidth = 64.dp, onClick = onClick) {
+        Text(
+            text = movie.title,
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+            text = resultMeta(movie),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
 @Composable
 private fun resultMeta(movie: Movie): String = listOfNotNull(
     movie.releaseDate?.year?.toString(),
-    movie.voteAverage.takeIf { it > 0 }?.let {
-        stringResource(R.string.detail_score, String.format(Locale.forLanguageTag("tr"), "%.1f", it))
-    },
+    movie.scoreText()?.let { stringResource(R.string.detail_score, it) },
 ).joinToString(" · ")
 
 @Composable

@@ -10,6 +10,7 @@ ksp = "2.3.14"                    # Hafta 4: Room kodu üretimi için Kapt yerin
 
 coreKtx = "1.19.1"
 activityCompose = "1.13.0"
+splashscreen = "1.2.0"            # Açılış ekranı (Android 8-11'de de aynı görünüm)
 composeBom = "2026.02.01"
 lifecycle = "2.11.1"              # ViewModel + collectAsStateWithLifecycle (Hafta 3)
 navigation = "2.10.2"
@@ -30,6 +31,7 @@ espressoCore = "3.7.0"
 [libraries]
 # --- AndroidX temel ---
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
+androidx-core-splashscreen = { group = "androidx.core", name = "core-splashscreen", version.ref = "splashscreen" }
 androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "activityCompose" }
 
 # --- Jetpack Compose (Hafta 2). BOM, tüm Compose parçalarını birbiriyle uyumlu sürümlerde tutar ---

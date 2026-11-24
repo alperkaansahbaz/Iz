@@ -15,6 +15,8 @@ sealed interface DiscoverUiState {
 
     @Immutable
     data class Success(
+        /** Tepedeki büyük biletler: trendin ilk filmleri. [trending] bunların devamıdır, film iki kez görünmez. */
+        val featured: List<Movie>,
         val trending: List<Movie>,
         val popular: List<Movie>,
         val genres: List<Genre>,

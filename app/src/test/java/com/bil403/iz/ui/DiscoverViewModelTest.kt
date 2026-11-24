@@ -114,4 +114,27 @@ class DiscoverViewModelTest {
         vm.onGenreSelected(27)
         assertEquals(2, (vm.uiState.value as DiscoverUiState.Success).popular.size)
     }
+
+    @Test
+    fun `vitrin trendin gorselli ilk filmleridir ve film iki kez gorunmez`() = runTest(dispatcher) {
+        val movies = (1..8).map { testMovie(it).copy(backdropPath = "/b$it.jpg") }
+        repository.trending.value = listOf(movies[0], movies[1].copy(backdropPath = null)) + movies.drop(2)
+        val state = startViewModel().uiState.value as DiscoverUiState.Success
+        assertEquals(listOf(1, 3, 4, 5, 6), state.featured.map { it.id })
+        assertEquals(listOf(2, 7, 8), state.trending.map { it.id })
+    }
+
+    @Test
+    fun `tur secilince vitrin de suzulur`() = runTest(dispatcher) {
+        repository.trending.value = listOf(
+            testMovie(1, 27).copy(backdropPath = "/a.jpg"),
+            testMovie(2, 18).copy(backdropPath = "/b.jpg"),
+        )
+        repository.genres.value = listOf(Genre(27, "Korku"), Genre(18, "Dram"))
+        val vm = startViewModel()
+        vm.onGenreSelected(18)
+        val state = vm.uiState.value as DiscoverUiState.Success
+        assertEquals(listOf(2), state.featured.map { it.id })
+        assertEquals(0, state.trending.size)
+    }
 }

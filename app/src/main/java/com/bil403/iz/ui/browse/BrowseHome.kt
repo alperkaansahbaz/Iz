@@ -27,9 +27,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -38,6 +35,8 @@ import androidx.compose.ui.unit.dp
 import com.bil403.iz.R
 import com.bil403.iz.domain.model.BrowseKind
 import com.bil403.iz.ui.components.TicketShape
+import com.bil403.iz.ui.components.perforationColor
+import com.bil403.iz.ui.components.verticalPerforation
 import com.bil403.iz.ui.theme.IzTheme
 
 private val TileStub = 52.dp
@@ -126,7 +125,6 @@ private fun RecentSearches(
 @Composable
 private fun BrowseTile(kind: BrowseKind, onClick: () -> Unit) {
     val shape = remember { TicketShape(TileStub, TileNotch) }
-    val perforation = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f)
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -134,17 +132,7 @@ private fun BrowseTile(kind: BrowseKind, onClick: () -> Unit) {
             .clip(shape)
             .background(MaterialTheme.colorScheme.surfaceContainerHigh)
             .clickable(onClick = onClick)
-            .drawBehind {
-                val x = TileStub.toPx()
-                val inset = TileNotch.toPx() + 4.dp.toPx()
-                drawLine(
-                    color = perforation,
-                    start = Offset(x, inset),
-                    end = Offset(x, size.height - inset),
-                    strokeWidth = 1.5.dp.toPx(),
-                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 4.dp.toPx())),
-                )
-            },
+            .verticalPerforation(TileStub, TileNotch, perforationColor()),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.width(TileStub), contentAlignment = Alignment.Center) {

@@ -21,25 +21,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.RoundRect
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Outline
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.PathOperation
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.bil403.iz.R
@@ -55,26 +41,6 @@ private val Turkish: Locale = Locale.forLanguageTag("tr-TR")
 private val DateColumnWidth = 64.dp
 private val NotchRadius = 7.dp
 
-/**
- * Bilet biçimi: dikdörtgenin üst ve alt kenarından, koparma çizgisinin hizasında
- * yarım daireler çıkarılır (Path.op ile kesişim farkı).
- */
-class TicketShape(private val notchX: Dp, private val notchRadius: Dp) : Shape {
-    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline =
-        with(density) {
-            val x = if (layoutDirection == LayoutDirection.Ltr) notchX.toPx() else size.width - notchX.toPx()
-            val r = notchRadius.toPx()
-            val body = Path().apply {
-                addRoundRect(RoundRect(Rect(Offset.Zero, size), CornerRadius(4.dp.toPx())))
-            }
-            val notches = Path().apply {
-                addOval(Rect(Offset(x, 0f), r))
-                addOval(Rect(Offset(x, size.height), r))
-            }
-            Outline.Generic(Path().apply { op(body, notches, PathOperation.Difference) })
-        }
-}
-
 /** Günlük kaydının bilet koçanı. Stateless: kayıt gelir, dokunuş yukarı gider. */
 @Composable
 fun TicketStub(
@@ -83,7 +49,6 @@ fun TicketStub(
     onClick: (() -> Unit)? = null,
 ) {
     val shape = remember { TicketShape(DateColumnWidth, NotchRadius) }
-    val perforation = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f)
 
     Row(
         modifier = modifier
@@ -92,18 +57,7 @@ fun TicketStub(
             .clip(shape)
             .background(MaterialTheme.colorScheme.surfaceContainerHigh)
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-            // Koparma çizgisi: çentiklerin arasında kesik kesik.
-            .drawBehind {
-                val x = DateColumnWidth.toPx()
-                val inset = NotchRadius.toPx() + 4.dp.toPx()
-                drawLine(
-                    color = perforation,
-                    start = Offset(x, inset),
-                    end = Offset(x, size.height - inset),
-                    strokeWidth = 1.5.dp.toPx(),
-                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 4.dp.toPx())),
-                )
-            },
+            .verticalPerforation(DateColumnWidth, NotchRadius, perforationColor()),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         DateColumn(entry.watchedOn)

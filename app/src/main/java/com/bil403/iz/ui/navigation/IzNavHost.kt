@@ -35,6 +35,10 @@ fun IzNavHost(
         navController = navController,
         startDestination = DiscoverRoute,
         modifier = modifier,
+        enterTransition = { izEnter() },
+        exitTransition = { izExit() },
+        popEnterTransition = { izPopEnter() },
+        popExitTransition = { izPopExit() },
     ) {
         composable<DiscoverRoute> {
             DiscoverScreen(onMovieClick = { movieId -> navController.navigate(DetailRoute(movieId)) })
@@ -95,7 +99,10 @@ fun IzNavHost(
                 onAddToDiary = { movieId -> navController.navigate(DiaryEditorRoute(movieId)) },
             )
         }
-        composable<DiaryEditorRoute> {
+        composable<DiaryEditorRoute>(
+            enterTransition = { sheetEnter() },
+            popExitTransition = { sheetExit() },
+        ) {
             DiaryEditorScreen(
                 onClose = { navController.popBackStack() },
                 onAdded = {

@@ -1,8 +1,18 @@
 package com.bil403.iz.ui
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -10,6 +20,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination.Companion.hasRoute
@@ -60,9 +71,7 @@ private fun MainScreen(isOffline: Boolean) {
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         bottomBar = {
-            if (selectedTab != null) {
-                IzBottomBar(selected = selectedTab, onSelect = navController::navigateToTab)
-            }
+            AnimatedBottomBar(selectedTab, onSelect = navController::navigateToTab)
         },
     ) { innerPadding ->
         Column(
@@ -74,6 +83,22 @@ private fun MainScreen(isOffline: Boolean) {
         ) {
             OfflineBanner(visible = isOffline)
             IzNavHost(navController = navController, modifier = Modifier.weight(1f))
+        }
+    }
+}
+
+/** Detaya inince alt menü aşağı kayarak çekilir, sekmeye dönünce geri gelir. */
+@Composable
+private fun AnimatedBottomBar(selected: TopLevelDestination?, onSelect: (TopLevelDestination) -> Unit) {
+    // En az gezinme çubuğu kadar yer tutar: menü çekilirken içerik o boşlukta zıplamaz.
+    val systemBar = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    Box(Modifier.heightIn(min = systemBar)) {
+        AnimatedVisibility(
+            visible = selected != null,
+            enter = expandVertically(expandFrom = Alignment.Top) + fadeIn(),
+            exit = shrinkVertically(shrinkTowards = Alignment.Top) + fadeOut(),
+        ) {
+            IzBottomBar(selected = selected, onSelect = onSelect)
         }
     }
 }

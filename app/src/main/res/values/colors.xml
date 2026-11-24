@@ -3,4 +3,7 @@
     <!-- Sadece pencere zemini için (Compose çizmeye başlamadan önceki ilk kare).
          Uygulama içindeki renkler ui/theme/Color.kt'de. -->
     <color name="window_background">#FFE4E7EA</color>
+    <!-- Açılış ekranı: bilet kırmızısı üstünde karton -->
+    <color name="splash_background">#FFC8102E</color>
+    <color name="splash_ticket">#FFFBFBFA</color>
 </resources>

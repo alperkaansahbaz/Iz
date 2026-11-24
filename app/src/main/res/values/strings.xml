@@ -1,5 +1,6 @@
 <resources>
     <string name="app_name">İz</string>
+    <string name="loading">Yükleniyor</string>
     <string name="app_tagline">İzlediğin her filmin izi</string>
 
     <!-- Hesap -->
@@ -31,6 +32,11 @@
 
     <!-- Keşfet -->
     <string name="discover_title">KEŞFET</string>
+    <string name="discover_featured">VİTRİN</string>
+    <string name="discover_featured_position">%1$d / %2$d</string>
+    <string name="ticket_date">TARİH</string>
+    <string name="ticket_genre">TÜR</string>
+    <string name="ticket_score">PUAN</string>
     <string name="discover_trending">BU HAFTA TREND</string>
     <string name="discover_popular">POPÜLER</string>
     <string name="discover_stale">%1$s Kayıtlı liste gösteriliyor.</string>

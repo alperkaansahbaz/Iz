@@ -2,4 +2,7 @@
 <resources>
     <!-- Koyu modda pencere zemini: "Gece Seansı" bordosu -->
     <color name="window_background">#FF170D12</color>
+    <!-- Açılış ekranı: bordo üstünde altın -->
+    <color name="splash_background">#FF170D12</color>
+    <color name="splash_ticket">#FFD9A54A</color>
 </resources>

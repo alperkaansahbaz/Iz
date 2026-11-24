@@ -46,6 +46,7 @@ import com.bil403.iz.ui.common.ErrorView
 import com.bil403.iz.ui.common.LoadingView
 import com.bil403.iz.ui.common.messageRes
 import com.bil403.iz.ui.components.PosterCard
+import com.bil403.iz.ui.components.PosterGridSkeleton
 import com.bil403.iz.ui.components.TitleBar
 
 private const val LOGO_BASE_URL = "https://image.tmdb.org/t/p/w92"
@@ -100,7 +101,7 @@ private fun BrowseListContent(
 ) {
     val error = state.error
     when {
-        state.movies.isEmpty() && state.isLoading -> LoadingView()
+        state.movies.isEmpty() && state.isLoading -> PosterGridSkeleton()
         state.movies.isEmpty() && error != null -> ErrorView(error, onRetry = onLoadMore)
         state.movies.isEmpty() -> EmptyResult()
         else -> MovieGrid(state, onMovieClick, onLoadMore)

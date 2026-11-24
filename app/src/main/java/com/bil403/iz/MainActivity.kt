@@ -12,10 +12,12 @@ import androidx.activity.viewModels
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bil403.iz.domain.repository.ThemePreference
 import com.bil403.iz.ui.AppViewModel
 import com.bil403.iz.ui.IzApp
+import com.bil403.iz.ui.SessionState
 import com.bil403.iz.ui.theme.IzTheme
 import java.util.Locale
 
@@ -41,7 +43,12 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        val splash = installSplashScreen()      // super.onCreate'ten ÖNCE çağrılmak zorunda
         super.onCreate(savedInstanceState)
+        // Tema ve oturum okunana kadar açılış ekranı kalır: boş kare ya da giriş ekranı bir an görünmez.
+        splash.setKeepOnScreenCondition {
+            appViewModel.theme.value == null || appViewModel.session.value == SessionState.Loading
+        }
         enableEdgeToEdge()      // İçerik durum çubuğunun ve gezinme çubuğunun altına kadar uzansın
         setContent {
             val theme by appViewModel.theme.collectAsStateWithLifecycle()
