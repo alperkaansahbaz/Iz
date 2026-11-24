@@ -1,5 +1,6 @@
 package com.bil403.iz.ui
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -7,10 +8,13 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.bil403.iz.ui.components.OfflineBanner
 import com.bil403.iz.ui.navigation.IzBottomBar
 import com.bil403.iz.ui.navigation.IzNavHost
 import com.bil403.iz.ui.navigation.TopLevelDestination
@@ -22,7 +26,9 @@ import com.bil403.iz.ui.navigation.navigateToTab
  * ve alt menü gibi stateless bileşenlere parametre olarak dağıtır (State Hoisting).
  */
 @Composable
-fun IzApp() {
+fun IzApp(appViewModel: AppViewModel = viewModel(factory = AppViewModel.Factory)) {
+    val isOffline by appViewModel.isOffline.collectAsStateWithLifecycle()
+
     // remember: Recomposition'larda NavController yeniden yaratılmaz (Hafta 2: remember).
     val navController = rememberNavController()
 
@@ -43,13 +49,15 @@ fun IzApp() {
             }
         },
     ) { innerPadding ->
-        IzNavHost(
-            navController = navController,
+        Column(
             modifier = Modifier
                 .padding(innerPadding)
                 // "Bu boşluk zaten verildi" bilgisi: yoksa klavye açılınca alt menünün boşluğu
                 // imePadding ile üst üste toplanır ve arada boş bir şerit kalır.
                 .consumeWindowInsets(innerPadding),
-        )
+        ) {
+            OfflineBanner(visible = isOffline)
+            IzNavHost(navController = navController, modifier = Modifier.weight(1f))
+        }
     }
 }

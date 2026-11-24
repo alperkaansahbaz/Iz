@@ -16,6 +16,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Before
 import org.junit.Test
 import java.time.LocalDate
@@ -36,7 +37,8 @@ class ProfileViewModelTest {
 
     @Test
     fun `gunluge kayit eklenince istatistik kendiliginden guncellenir`() = runTest(dispatcher) {
-        val vm = ProfileViewModel(diary, library, FakeMovieRepository(), { today }, dispatcher)
+        val vm = ProfileViewModel(diary, library, FakeMovieRepository(), null, { today }, dispatcher)
+        assertFalse(vm.isDemoAvailable)     // Yayın derlemesindeki durum: demo deposu yok
         backgroundScope.launch(dispatcher) { vm.uiState.collect {} }
         assertEquals(0, (vm.uiState.value as ProfileUiState.Success).stats.totalWatches)
 

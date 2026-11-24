@@ -4,6 +4,7 @@ import com.bil403.iz.domain.model.DataError
 import com.bil403.iz.domain.model.Genre
 import com.bil403.iz.domain.model.RefreshResult
 import com.bil403.iz.fake.FakeMovieRepository
+import com.bil403.iz.fake.FakeNetworkMonitor
 import com.bil403.iz.fake.testMovie
 import com.bil403.iz.ui.discover.DiscoverUiState
 import com.bil403.iz.ui.discover.DiscoverViewModel
@@ -28,6 +29,32 @@ class DiscoverViewModelTest {
 
     private val dispatcher = UnconfinedTestDispatcher()
     private val repository = FakeMovieRepository()
+    private val network = FakeNetworkMonitor()
+
+    @Test
+    fun `baglanti geri gelince basarisiz yenileme kendiliginden tekrarlanir`() = runTest(dispatcher) {
+        network.isOnline.value = false
+        repository.popular.value = listOf(testMovie(1))
+        repository.onRefresh = { RefreshResult.Failure(DataError.NO_CONNECTION) }
+        val vm = startViewModel()
+        // Çevrimdışı bandı zaten var: aynı bilgiyi ikinci kez söyleyen uyarı gizli.
+        assertNull((vm.uiState.value as DiscoverUiState.Success).refreshError)
+
+        var refreshCount = 0
+        repository.onRefresh = { refreshCount++; RefreshResult.Success }
+        network.isOnline.value = true
+        assertEquals(1, refreshCount)
+    }
+
+    @Test
+    fun `yenileme basariliysa baglanti gidip gelince bosuna istek atilmaz`() = runTest(dispatcher) {
+        var refreshCount = 0
+        repository.onRefresh = { refreshCount++; RefreshResult.Success }
+        startViewModel()
+        network.isOnline.value = false
+        network.isOnline.value = true
+        assertEquals(1, refreshCount)
+    }
 
     @Before
     fun setUp() = Dispatchers.setMain(dispatcher)
@@ -37,7 +64,7 @@ class DiscoverViewModelTest {
 
     /** stateIn(WhileSubscribed) dinleyen yoksa çalışmaz; testte ekranın yerine biz dinliyoruz. */
     private fun TestScope.startViewModel(): DiscoverViewModel =
-        DiscoverViewModel(repository).also { vm ->
+        DiscoverViewModel(repository, network).also { vm ->
             backgroundScope.launch(dispatcher) { vm.uiState.collect {} }
         }
 

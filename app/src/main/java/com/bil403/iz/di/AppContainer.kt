@@ -1,14 +1,19 @@
 package com.bil403.iz.di
 
 import android.content.Context
+import com.bil403.iz.BuildConfig
 import com.bil403.iz.data.local.IzDatabase
+import com.bil403.iz.data.network.ConnectivityNetworkMonitor
 import com.bil403.iz.data.remote.RetrofitClient
+import com.bil403.iz.data.repository.DemoRepositoryImpl
 import com.bil403.iz.data.repository.DiaryRepositoryImpl
 import com.bil403.iz.data.repository.LibraryRepositoryImpl
 import com.bil403.iz.data.repository.MovieRepositoryImpl
+import com.bil403.iz.domain.repository.DemoRepository
 import com.bil403.iz.domain.repository.DiaryRepository
 import com.bil403.iz.domain.repository.LibraryRepository
 import com.bil403.iz.domain.repository.MovieRepository
+import com.bil403.iz.domain.repository.NetworkMonitor
 
 /**
  * Elle bağımlılık enjeksiyonu (Hafta 3: "Bağımlılıkların Yönetimi ve Enjeksiyon Temeli").
@@ -20,6 +25,8 @@ class AppContainer(context: Context) {
 
     private val database by lazy { IzDatabase.getInstance(context) }
 
+    val networkMonitor: NetworkMonitor by lazy { ConnectivityNetworkMonitor(context) }
+
     val movieRepository: MovieRepository by lazy {
         MovieRepositoryImpl(api = RetrofitClient.api, movieDao = database.movieDao())
     }
@@ -30,5 +37,10 @@ class AppContainer(context: Context) {
 
     val diaryRepository: DiaryRepository by lazy {
         DiaryRepositoryImpl(diaryDao = database.diaryDao())
+    }
+
+    /** Yayın derlemesinde null: demo menüsü hiç görünmez. */
+    val demoRepository: DemoRepository? by lazy {
+        if (BuildConfig.DEBUG) DemoRepositoryImpl(context.assets, database.demoDao()) else null
     }
 }

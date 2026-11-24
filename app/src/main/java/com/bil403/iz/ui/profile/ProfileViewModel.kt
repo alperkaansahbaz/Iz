@@ -7,6 +7,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.bil403.iz.IzApplication
 import com.bil403.iz.domain.calculateStats
+import com.bil403.iz.domain.repository.DemoRepository
 import com.bil403.iz.domain.repository.DiaryRepository
 import com.bil403.iz.domain.repository.LibraryRepository
 import com.bil403.iz.domain.repository.MovieRepository
@@ -17,15 +18,28 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import java.time.LocalDate
 
 class ProfileViewModel(
     diaryRepository: DiaryRepository,
     libraryRepository: LibraryRepository,
     movieRepository: MovieRepository,
+    private val demoRepository: DemoRepository? = null,
     today: () -> LocalDate = LocalDate::now,
     computeDispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) : ViewModel() {
+
+    /** Yayın derlemesinde false: gizli menü açılmaz. */
+    val isDemoAvailable: Boolean = demoRepository != null
+
+    fun loadDemo() {
+        viewModelScope.launch { demoRepository?.load() }
+    }
+
+    fun clearDemo() {
+        viewModelScope.launch { demoRepository?.clear() }
+    }
 
     /** Dört kaynak tek duruma birleşir. Günlüğe kayıt eklenince istatistikler kendiliğinden yenilenir. */
     val uiState: StateFlow<ProfileUiState> = combine(
@@ -56,6 +70,7 @@ class ProfileViewModel(
                     diaryRepository = container.diaryRepository,
                     libraryRepository = container.libraryRepository,
                     movieRepository = container.movieRepository,
+                    demoRepository = container.demoRepository,
                 )
             }
         }

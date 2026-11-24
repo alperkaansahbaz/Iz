@@ -91,6 +91,11 @@
     <string name="stats_rating_bar">%1$s yıldız: %2$d kayıt</string>
     <string name="stats_months">SON 12 AY</string>
     <string name="stats_month_bar">%1$s: %2$d kayıt</string>
+    <string name="demo_title">Demo verisi</string>
+    <string name="demo_body">Örnek günlük kayıtlarını yükler ya da kaldırır. Kendi kayıtlarına dokunmaz.</string>
+    <string name="demo_load">Yükle</string>
+    <string name="demo_clear">Temizle</string>
+    <string name="offline_banner">Çevrimdışısın. Kayıtlı bilgiler gösteriliyor.</string>
     <string name="about_title">Hakkında</string>
     <string name="about_tmdb">This product uses the TMDB API but is not endorsed or certified by TMDB.</string>
 </resources>

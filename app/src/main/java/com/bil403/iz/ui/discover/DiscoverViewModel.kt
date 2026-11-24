@@ -12,6 +12,7 @@ import com.bil403.iz.domain.model.Genre
 import com.bil403.iz.domain.model.Movie
 import com.bil403.iz.domain.model.RefreshResult
 import com.bil403.iz.domain.repository.MovieRepository
+import com.bil403.iz.domain.repository.NetworkMonitor
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -26,13 +27,22 @@ import kotlinx.coroutines.launch
  */
 class DiscoverViewModel(
     private val movieRepository: MovieRepository,   // Somut sınıf değil, sözleşme
+    private val networkMonitor: NetworkMonitor,
 ) : ViewModel() {
 
-    private data class RefreshState(val isRunning: Boolean, val error: DataError?)
+    private data class RefreshState(
+        val isRunning: Boolean = true,
+        val error: DataError? = null,
+        val isOnline: Boolean = true,
+    ) {
+        /** Çevrimdışıyken bunu zaten üstteki bant söylüyor: aynı uyarı iki kez görünmesin. */
+        val visibleError: DataError?
+            get() = error.takeUnless { it == DataError.NO_CONNECTION && !isOnline }
+    }
 
     // Kapsülleme: yazılabilir akışlar private, dışarıya sadece okunabilir uiState açılır.
     private val selectedGenreId = MutableStateFlow<Int?>(null)
-    private val refreshState = MutableStateFlow(RefreshState(isRunning = true, error = null))
+    private val refreshState = MutableStateFlow(RefreshState())
 
     /**
      * Beş kaynak tek duruma birleşir. Herhangi biri değişince (Room'a yazılan film, seçilen tür)
@@ -56,14 +66,22 @@ class DiscoverViewModel(
 
     init {
         refresh()
+        viewModelScope.launch {
+            networkMonitor.isOnline.collect { online ->
+                val before = refreshState.value
+                refreshState.update { it.copy(isOnline = online) }
+                // Bağlantı geri geldi ve son yenileme başarısızdı: kullanıcı düğmeye basmadan tekrar dene.
+                if (online && !before.isOnline && before.error != null) refresh()
+            }
+        }
     }
 
     fun refresh() {
         // viewModelScope: ViewModel ölünce istek de otomatik iptal olur.
         viewModelScope.launch {
-            refreshState.value = RefreshState(isRunning = true, error = null)
+            refreshState.update { it.copy(isRunning = true, error = null) }
             val error = (movieRepository.refreshDiscover() as? RefreshResult.Failure)?.error
-            refreshState.value = RefreshState(isRunning = false, error = error)
+            refreshState.update { it.copy(isRunning = false, error = error) }
         }
     }
 
@@ -95,7 +113,7 @@ class DiscoverViewModel(
             popular = popular.filterByGenre(activeId),
             genres = availableGenres,
             selectedGenreId = activeId,
-            refreshError = refresh.error,
+            refreshError = refresh.visibleError,
         )
     }
 
@@ -107,7 +125,7 @@ class DiscoverViewModel(
         val Factory = viewModelFactory {
             initializer {
                 val app = this[APPLICATION_KEY] as IzApplication
-                DiscoverViewModel(app.container.movieRepository)
+                DiscoverViewModel(app.container.movieRepository, app.container.networkMonitor)
             }
         }
     }

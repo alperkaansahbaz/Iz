@@ -5,6 +5,7 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
+import com.bil403.iz.data.local.dao.DemoDao
 import com.bil403.iz.data.local.dao.DiaryDao
 import com.bil403.iz.data.local.dao.LibraryDao
 import com.bil403.iz.data.local.dao.MovieDao
@@ -32,6 +33,7 @@ abstract class IzDatabase : RoomDatabase() {
     abstract fun movieDao(): MovieDao
     abstract fun libraryDao(): LibraryDao
     abstract fun diaryDao(): DiaryDao
+    abstract fun demoDao(): DemoDao
 
     companion object {
         @Volatile

@@ -1,5 +1,6 @@
 package com.bil403.iz.ui.profile
 
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,19 +14,24 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -58,17 +64,46 @@ fun ProfileScreen(
     viewModel: ProfileViewModel = viewModel(factory = ProfileViewModel.Factory),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    var showDemoMenu by rememberSaveable { mutableStateOf(false) }
     when (val current = state) {
         ProfileUiState.Loading -> LoadingView()
-        is ProfileUiState.Success -> ProfileContent(current, onMovieClick)
+        is ProfileUiState.Success -> ProfileContent(
+            state = current,
+            onMovieClick = onMovieClick,
+            onTitleLongClick = { showDemoMenu = viewModel.isDemoAvailable },
+        )
     }
+    if (showDemoMenu) {
+        DemoMenu(
+            onLoad = { viewModel.loadDemo(); showDemoMenu = false },
+            onClear = { viewModel.clearDemo(); showDemoMenu = false },
+            onDismiss = { showDemoMenu = false },
+        )
+    }
+}
+
+/** Sunum için gizli menü: başlığa uzun basınca açılır, yalnızca debug derlemesinde vardır. */
+@Composable
+private fun DemoMenu(onLoad: () -> Unit, onClear: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.demo_title)) },
+        text = { Text(stringResource(R.string.demo_body)) },
+        confirmButton = { TextButton(onClick = onLoad) { Text(stringResource(R.string.demo_load)) } },
+        dismissButton = { TextButton(onClick = onClear) { Text(stringResource(R.string.demo_clear)) } },
+    )
 }
 
 /** STATELESS içerik. Sadece hangi sekmenin açık olduğunu (görsel durum) kendisi tutar. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ProfileContent(state: ProfileUiState.Success, onMovieClick: (Int) -> Unit) {
+fun ProfileContent(
+    state: ProfileUiState.Success,
+    onMovieClick: (Int) -> Unit,
+    onTitleLongClick: () -> Unit = {},
+) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
+    val currentOnLongClick by rememberUpdatedState(onTitleLongClick)
     val tabs = listOf(
         stringResource(R.string.profile_tab_stats),
         stringResource(R.string.profile_tab_liked, state.liked.size),
@@ -79,7 +114,9 @@ fun ProfileContent(state: ProfileUiState.Success, onMovieClick: (Int) -> Unit) {
         Text(
             text = stringResource(R.string.profile_title),
             style = MaterialTheme.typography.headlineMedium,
-            modifier = Modifier.padding(start = 16.dp, top = 20.dp, bottom = 8.dp),
+            modifier = Modifier
+                .padding(start = 16.dp, top = 20.dp, bottom = 8.dp)
+                .pointerInput(Unit) { detectTapGestures(onLongPress = { currentOnLongClick() }) },
         )
         PrimaryTabRow(selectedTabIndex = tab, containerColor = MaterialTheme.colorScheme.background) {
             tabs.forEachIndexed { index, label ->
