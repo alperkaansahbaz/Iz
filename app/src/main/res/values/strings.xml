@@ -189,6 +189,7 @@
     <string name="message_history_cleared">Arama geçmişi temizlendi</string>
     <string name="action_save">Kaydet</string>
     <string name="about_version">İz %1$s</string>
+    <string name="about_tmdb_logo">The Movie Database (TMDB)</string>
     <string name="about_justwatch">Yayın platformu bilgileri: JustWatch.</string>
     <string name="about_fonts">Yazı tipleri: Archivo, Inter, IBM Plex Mono (SIL Open Font License).</string>
     <string name="about_title">HAKKINDA</string>
