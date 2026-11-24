@@ -1,3 +1,19 @@
 <resources>
-    <string name="app_name">Iz</string>
+    <string name="app_name">İz</string>
+    <string name="app_tagline">İzlediğin her filmin izi</string>
+
+    <!-- Alt menü sekmeleri -->
+    <string name="tab_discover">Keşfet</string>
+    <string name="tab_search">Ara</string>
+    <string name="tab_diary">Günlük</string>
+    <string name="tab_profile">Profil</string>
+
+    <!-- Adım 1 yer tutucuları: her biri kendi adımında gerçek ekranla değişecek -->
+    <string name="placeholder_discover">Trendler, popüler filmler ve tür çipleri burada olacak.</string>
+    <string name="placeholder_search">Yazdıkça film arama burada olacak.</string>
+    <string name="placeholder_diary">İzleme kayıtların bilet koçanları olarak burada olacak.</string>
+    <string name="placeholder_profile">İstatistiklerin, beğenilerin ve izleme listen burada olacak.</string>
+    <string name="placeholder_detail">Film #%1$d için detay, fragman ve günlüğe ekle burada olacak.</string>
+    <string name="placeholder_try_detail">Örnek detay ekranını aç</string>
+    <string name="placeholder_step">%1$d. ADIMDA GELİYOR</string>
 </resources>

@@ -1,58 +1,89 @@
 package com.bil403.iz.ui.theme
 
-import android.app.Activity
-import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 
-private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
-)
-
-private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
-
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
+// Açık tema: "Bilet Koçanı"
+private val TicketColorScheme = lightColorScheme(
+    primary = TicketRed,
     onPrimary = Color.White,
+    // secondary/tertiary'yi de tanımlıyoruz: boş bırakılırsa Material varsayılan MORU kullanır
+    // (ör. seçili sekme yazısı). Paletin dışına sızan renk kalmasın.
+    secondary = TicketRedDeep,
     onSecondary = Color.White,
+    tertiary = TicketRedDeep,
     onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
+    secondaryContainer = TicketRedSoft,
+    onSecondaryContainer = TicketRedDeep,
+    background = TicketPaper,
+    onBackground = TicketInk,
+    surface = TicketPaper,
+    onSurface = TicketInk,
+    surfaceVariant = TicketChip,
+    onSurfaceVariant = TicketInkMuted,
+    surfaceContainer = TicketBar,
+    surfaceContainerHigh = TicketStock,
+    outline = TicketLine,
+    outlineVariant = TicketLine,
+    error = ErrorRed,
 )
 
+// Koyu tema: "Gece Seansı" (aynı yapı, A yönünün renkleri)
+private val NightColorScheme = darkColorScheme(
+    primary = NightGold,
+    onPrimary = NightOnGold,
+    secondary = NightGoldBright,
+    onSecondary = NightOnGold,
+    tertiary = NightGoldBright,
+    onTertiary = NightOnGold,
+    secondaryContainer = NightGoldSoft,
+    onSecondaryContainer = NightGoldBright,
+    background = NightVelvet,
+    onBackground = NightIvory,
+    surface = NightVelvet,
+    onSurface = NightIvory,
+    surfaceVariant = NightChip,
+    onSurfaceVariant = NightIvoryMuted,
+    surfaceContainer = NightBar,
+    surfaceContainerHigh = NightSeat,
+    outline = NightLine,
+    outlineVariant = NightLine,
+    error = ErrorRedNight,
+)
+
+/** Keskin köşeler: kâğıt bilet hissi. Material'ın varsayılan yuvarlak köşelerini bilerek küçülttük. */
+private val IzShapes = Shapes(
+    extraSmall = RoundedCornerShape(2.dp),
+    small = RoundedCornerShape(3.dp),
+    medium = RoundedCornerShape(4.dp),
+    large = RoundedCornerShape(8.dp),
+    extraLarge = RoundedCornerShape(12.dp),
+)
+
+/**
+ * Uygulamanın teması. Telefon karanlık moda geçince [isSystemInDarkTheme] true döner,
+ * Compose recomposition ile tüm ekranları yeni renklerle yeniden çizer (Hafta 2: UI = f(State)).
+ *
+ * Şablondaki "dynamic color" (Android 12+ duvar kağıdından renk alma) bilerek kaldırıldı:
+ * açık olsaydı bilet kırmızısı ve altın yerine kullanıcının duvar kağıdı renkleri gelirdi,
+ * uygulamanın kimliği kaybolurdu.
+ */
 @Composable
 fun IzTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
-    content: @Composable () -> Unit
+    content: @Composable () -> Unit,
 ) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
-    }
-
     MaterialTheme(
-        colorScheme = colorScheme,
-        typography = Typography,
-        content = content
+        colorScheme = if (darkTheme) NightColorScheme else TicketColorScheme,
+        typography = IzTypography,
+        shapes = IzShapes,
+        content = content,
     )
 }
