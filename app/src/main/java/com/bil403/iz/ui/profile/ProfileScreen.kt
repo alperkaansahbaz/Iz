@@ -22,7 +22,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.PrimaryTabRow
+import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
@@ -56,6 +56,7 @@ import com.bil403.iz.ui.components.Bar
 import com.bil403.iz.ui.components.BarChart
 import com.bil403.iz.ui.components.PosterCard
 import com.bil403.iz.ui.components.formatStars
+import com.bil403.iz.ui.lists.ListsTab
 import com.bil403.iz.ui.theme.IzTheme
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
@@ -71,6 +72,7 @@ fun ProfileScreen(
     onMovieClick: (Int) -> Unit,
     onUpgradeClick: () -> Unit,
     onSettingsClick: () -> Unit,
+    onListClick: (Long) -> Unit,
     viewModel: ProfileViewModel = viewModel(factory = ProfileViewModel.Factory),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -82,6 +84,7 @@ fun ProfileScreen(
             onMovieClick = onMovieClick,
             onUpgradeClick = onUpgradeClick,
             onSettingsClick = onSettingsClick,
+            listsTab = { ListsTab(onListClick) },
             onTitleLongClick = { showDemoMenu = viewModel.isDemoAvailable },
         )
     }
@@ -112,6 +115,7 @@ private fun DemoMenu(onLoad: () -> Unit, onClear: () -> Unit, onDismiss: () -> U
 fun ProfileContent(
     state: ProfileUiState.Success,
     onMovieClick: (Int) -> Unit,
+    listsTab: @Composable () -> Unit,     // Slot: kendi ViewModel'i olan sekme, önizlemede boş bırakılır
     onUpgradeClick: () -> Unit = {},
     onSettingsClick: () -> Unit = {},
     onTitleLongClick: () -> Unit = {},
@@ -120,6 +124,7 @@ fun ProfileContent(
     val currentOnLongClick by rememberUpdatedState(onTitleLongClick)
     val tabs = listOf(
         stringResource(R.string.profile_tab_stats),
+        stringResource(R.string.lists_tab),
         stringResource(R.string.profile_tab_liked, state.liked.size),
         stringResource(R.string.profile_tab_watchlist, state.watchlist.size),
     )
@@ -133,7 +138,13 @@ fun ProfileContent(
                 detectTapGestures(onLongPress = { currentOnLongClick() })
             },
         )
-        PrimaryTabRow(selectedTabIndex = tab, containerColor = MaterialTheme.colorScheme.background) {
+        // Kaydırılabilir: büyük yazı boyutunda dört sekme adı sıkışmaz.
+        PrimaryScrollableTabRow(
+            selectedTabIndex = tab,
+            containerColor = MaterialTheme.colorScheme.background,
+            edgePadding = 8.dp,
+            minTabWidth = 64.dp,
+        ) {
             tabs.forEachIndexed { index, label ->
                 Tab(
                     selected = index == tab,
@@ -145,7 +156,8 @@ fun ProfileContent(
         }
         when (tab) {
             0 -> StatsTab(state.stats)
-            1 -> PosterGrid(state.liked, stringResource(R.string.profile_liked_empty), onMovieClick)
+            1 -> listsTab()
+            2 -> PosterGrid(state.liked, stringResource(R.string.profile_liked_empty), onMovieClick)
             else -> PosterGrid(state.watchlist, stringResource(R.string.profile_watchlist_empty), onMovieClick)
         }
     }
@@ -317,5 +329,5 @@ private fun ProfilePreview() {
         monthly = List(12) { MonthCount(YearMonth.of(2026, it + 1), it % 4) },
         topGenre = "Dram",
     )
-    IzTheme { Surface { ProfileContent(ProfileUiState.Success(User(1, "ornek", "Örnek", false), stats, emptyList(), emptyList()), {}) } }
+    IzTheme { Surface { ProfileContent(ProfileUiState.Success(User(1, "ornek", "Örnek", false), stats, emptyList(), emptyList()), {}, {}) } }
 }

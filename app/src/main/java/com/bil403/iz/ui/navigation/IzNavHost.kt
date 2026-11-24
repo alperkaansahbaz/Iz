@@ -18,6 +18,7 @@ import com.bil403.iz.ui.detail.DetailScreen
 import com.bil403.iz.ui.diary.DiaryEditorScreen
 import com.bil403.iz.ui.diary.DiaryScreen
 import com.bil403.iz.ui.discover.DiscoverScreen
+import com.bil403.iz.ui.lists.ListDetailScreen
 import com.bil403.iz.ui.profile.ProfileScreen
 import com.bil403.iz.ui.search.SearchScreen
 import com.bil403.iz.ui.settings.SettingsScreen
@@ -81,6 +82,13 @@ fun IzNavHost(
                 onMovieClick = { movieId -> navController.navigate(DetailRoute(movieId)) },
                 onUpgradeClick = { navController.navigate(UpgradeAccountRoute) },
                 onSettingsClick = { navController.navigate(SettingsRoute) },
+                onListClick = { listId -> navController.navigate(ListRoute(listId)) },
+            )
+        }
+        composable<ListRoute> {
+            ListDetailScreen(
+                onBack = { navController.popBackStack() },
+                onMovieClick = { movieId -> navController.navigate(DetailRoute(movieId)) },
             )
         }
         composable<SettingsRoute> {

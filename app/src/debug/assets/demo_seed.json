@@ -42,5 +42,9 @@
     { "movie_id": 1131943, "days_ago": 5 }
   ],
   "liked": [278, 603, 969681, 1286656],
-  "watchlist": [1300968, 1616687, 1568060]
+  "watchlist": [1300968, 1616687, 1568060],
+  "lists": [
+    { "name": "Tekrar tekrar izlerim", "movie_ids": [603, 278] },
+    { "name": "En iyi korku filmlerim", "movie_ids": [1381071, 1400837, 1423191] }
+  ]
 }

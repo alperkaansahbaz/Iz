@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
@@ -21,7 +20,6 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -44,6 +42,7 @@ import com.bil403.iz.R
 import com.bil403.iz.domain.FieldError
 import com.bil403.iz.domain.model.User
 import com.bil403.iz.domain.repository.ThemePreference
+import com.bil403.iz.ui.components.FormDialog
 import com.bil403.iz.ui.components.FormField
 import com.bil403.iz.ui.components.PasswordField
 import com.bil403.iz.ui.components.TitleBar
@@ -334,37 +333,6 @@ private fun DeleteDialog(
             )
         }
     }
-}
-
-@Composable
-private fun FormDialog(
-    title: String,
-    confirm: String,
-    isBusy: Boolean,
-    onConfirm: () -> Unit,
-    onDismiss: () -> Unit,
-    isDestructive: Boolean = false,
-    content: @Composable ColumnScope.() -> Unit,
-) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(title) },
-        text = {
-            Column(
-                modifier = Modifier.verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-                content = content,
-            )
-        },
-        confirmButton = {
-            TextButton(onClick = onConfirm, enabled = !isBusy) {
-                Text(confirm, color = if (isDestructive) MaterialTheme.colorScheme.error else Color.Unspecified)
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss, enabled = !isBusy) { Text(stringResource(R.string.action_cancel)) }
-        },
-    )
 }
 
 @StringRes

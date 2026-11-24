@@ -111,6 +111,25 @@ val MIGRATION_4_5 = object : Migration(4, 5) {
     }
 }
 
+/** Sürüm 5 → 6: listeler ve köprü tablo. Yalnızca yeni tablo: var olan hiçbir satıra dokunulmaz. */
+val MIGRATION_5_6 = object : Migration(5, 6) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `user_lists` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                "`user_id` INTEGER NOT NULL, `name` TEXT NOT NULL, `created_at` INTEGER NOT NULL, " +
+                "FOREIGN KEY(`user_id`) REFERENCES `users`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_user_lists_user_id` ON `user_lists` (`user_id`)")
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `list_items` (`list_id` INTEGER NOT NULL, `movie_id` INTEGER NOT NULL, " +
+                "`position` INTEGER NOT NULL, PRIMARY KEY(`list_id`, `movie_id`), " +
+                "FOREIGN KEY(`list_id`) REFERENCES `user_lists`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE , " +
+                "FOREIGN KEY(`movie_id`) REFERENCES `movies`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_list_items_movie_id` ON `list_items` (`movie_id`)")
+    }
+}
+
 /** Sürüm 3 → 4: son aramalar tablosu eklendi. */
 val MIGRATION_3_4 = object : Migration(3, 4) {
     override fun migrate(db: SupportSQLiteDatabase) {

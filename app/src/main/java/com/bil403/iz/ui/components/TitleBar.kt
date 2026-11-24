@@ -1,6 +1,7 @@
 package com.bil403.iz.ui.components
 
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
@@ -16,9 +17,14 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.bil403.iz.R
 
-/** Geri düğmeli ekran başlığı. Göz at ve Ayarlar ortak kullanır. */
+/** Geri düğmeli ekran başlığı. Sağındaki düğmeler ([actions]) ekrana göre değişir. */
 @Composable
-fun TitleBar(title: String, onBack: () -> Unit, modifier: Modifier = Modifier) {
+fun TitleBar(
+    title: String,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+    actions: @Composable RowScope.() -> Unit = {},
+) {
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -28,6 +34,13 @@ fun TitleBar(title: String, onBack: () -> Unit, modifier: Modifier = Modifier) {
         IconButton(onClick = onBack) {
             Icon(painterResource(R.drawable.ic_back), stringResource(R.string.action_back))
         }
-        Text(title, style = MaterialTheme.typography.headlineSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(
+            text = title,
+            style = MaterialTheme.typography.headlineSmall,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        actions()
     }
 }

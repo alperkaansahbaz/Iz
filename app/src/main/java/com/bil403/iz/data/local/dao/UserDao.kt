@@ -31,6 +31,7 @@ interface UserDao {
             SELECT 1 FROM users AS u WHERE u.is_guest = 1 AND (
                 EXISTS(SELECT 1 FROM diary_entries AS d WHERE d.user_id = u.id)
                 OR EXISTS(SELECT 1 FROM user_movie_state AS s WHERE s.user_id = u.id)
+                OR EXISTS(SELECT 1 FROM user_lists AS l WHERE l.user_id = u.id)
             )
         )
         """,
@@ -46,7 +47,7 @@ interface UserDao {
     @Query("UPDATE users SET password_hash = :hash WHERE id = :userId")
     suspend fun updatePassword(userId: Long, hash: String)
 
-    /** Günlük, beğeniler, aramalar ve oturum CASCADE ile birlikte silinir. */
+    /** Günlük, beğeniler, listeler, aramalar ve oturum CASCADE ile birlikte silinir. */
     @Query("DELETE FROM users WHERE id = :userId")
     suspend fun delete(userId: Long)
 

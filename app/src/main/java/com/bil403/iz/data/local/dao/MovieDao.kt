@@ -54,6 +54,7 @@ interface MovieDao {
         DELETE FROM movies WHERE id NOT IN (SELECT movie_id FROM feed_entries)
             AND id NOT IN (SELECT movie_id FROM diary_entries)
             AND id NOT IN (SELECT movie_id FROM user_movie_state)
+            AND id NOT IN (SELECT movie_id FROM list_items)
         """,
     )
     suspend fun deleteUnreferenced()

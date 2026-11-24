@@ -78,20 +78,34 @@ fun DetailScreen(
     viewModel: DetailViewModel = viewModel(factory = DetailViewModel.Factory),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val listChoices by viewModel.listChoices.collectAsStateWithLifecycle()
+    var showLists by rememberSaveable { mutableStateOf(false) }
     DetailContent(
         state = state,
+        listCount = listChoices.count { it.containsMovie },
+        onListsClick = { showLists = true },
         onBack = onBack,
         onAddToDiary = onAddToDiary,
         onLikeClick = viewModel::onLikeClick,
         onWatchlistClick = viewModel::onWatchlistClick,
         onRetry = viewModel::loadExtras,
     )
+    if (showLists) {
+        AddToListSheet(
+            choices = listChoices,
+            onToggle = viewModel::onListToggle,
+            onCreate = viewModel::onListCreate,
+            onDismiss = { showLists = false },
+        )
+    }
 }
 
 /** STATELESS içerik. Geri butonu üç durumda da görünür: kullanıcı hata ekranında sıkışmaz. */
 @Composable
 fun DetailContent(
     state: DetailUiState,
+    listCount: Int,
+    onListsClick: () -> Unit,
     onBack: () -> Unit,
     onAddToDiary: (Int) -> Unit,
     onLikeClick: () -> Unit,
@@ -104,6 +118,8 @@ fun DetailContent(
             is DetailUiState.Error -> ErrorView(state.error, onRetry)
             is DetailUiState.Success -> MovieBody(
                 state = state,
+                listCount = listCount,
+                onListsClick = onListsClick,
                 onAddToDiary = { onAddToDiary(state.movie.id) },
                 onLikeClick = onLikeClick,
                 onWatchlistClick = onWatchlistClick,
@@ -126,6 +142,8 @@ fun DetailContent(
 @Composable
 private fun MovieBody(
     state: DetailUiState.Success,
+    listCount: Int,
+    onListsClick: () -> Unit,
     onAddToDiary: () -> Unit,
     onLikeClick: () -> Unit,
     onWatchlistClick: () -> Unit,
@@ -166,6 +184,14 @@ private fun MovieBody(
                 }
             }
             LibraryButtons(state.library, onLikeClick, onWatchlistClick)
+            ToggleButton(
+                selected = listCount > 0,
+                icon = R.drawable.ic_list,
+                label = if (listCount > 0) stringResource(R.string.detail_in_lists, listCount)
+                else stringResource(R.string.detail_add_list),
+                onClick = onListsClick,
+                modifier = Modifier.fillMaxWidth(),
+            )
             Button(
                 onClick = onAddToDiary,
                 modifier = Modifier.fillMaxWidth(),
@@ -407,7 +433,7 @@ private fun DetailPreview() {
                         MovieDetail(166, listOf("Dram"), listOf(CastMember(1, "Oyuncu", "Rol", null)), Trailer("x", "Fragman")),
                     ),
                 ),
-                onBack = {}, onAddToDiary = {}, onLikeClick = {}, onWatchlistClick = {}, onRetry = {},
+                listCount = 0, onListsClick = {}, onBack = {}, onAddToDiary = {}, onLikeClick = {}, onWatchlistClick = {}, onRetry = {},
             )
         }
     }

@@ -11,6 +11,7 @@ import com.bil403.iz.data.repository.CacheRepositoryImpl
 import com.bil403.iz.data.repository.DemoRepositoryImpl
 import com.bil403.iz.data.repository.DiaryRepositoryImpl
 import com.bil403.iz.data.repository.LibraryRepositoryImpl
+import com.bil403.iz.data.repository.ListRepositoryImpl
 import com.bil403.iz.data.repository.MovieRepositoryImpl
 import com.bil403.iz.data.repository.SearchHistoryRepositoryImpl
 import com.bil403.iz.data.repository.SettingsRepositoryImpl
@@ -20,6 +21,7 @@ import com.bil403.iz.domain.repository.CacheRepository
 import com.bil403.iz.domain.repository.DemoRepository
 import com.bil403.iz.domain.repository.DiaryRepository
 import com.bil403.iz.domain.repository.LibraryRepository
+import com.bil403.iz.domain.repository.ListRepository
 import com.bil403.iz.domain.repository.MovieRepository
 import com.bil403.iz.domain.repository.NetworkMonitor
 import com.bil403.iz.domain.repository.SearchHistoryRepository
@@ -52,6 +54,10 @@ class AppContainer(context: Context) {
 
     val diaryRepository: DiaryRepository by lazy {
         DiaryRepositoryImpl(diaryDao = database.diaryDao(), session = accounts)
+    }
+
+    val listRepository: ListRepository by lazy {
+        ListRepositoryImpl(listDao = database.listDao(), session = accounts)
     }
 
     val browseRepository: BrowseRepository by lazy { BrowseRepositoryImpl(RetrofitClient.api) }

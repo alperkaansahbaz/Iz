@@ -5,6 +5,7 @@ import com.bil403.iz.domain.model.DataResult
 import com.bil403.iz.domain.model.MovieDetail
 import com.bil403.iz.fake.FakeDiaryRepository
 import com.bil403.iz.fake.FakeLibraryRepository
+import com.bil403.iz.fake.FakeListRepository
 import com.bil403.iz.fake.FakeMovieRepository
 import com.bil403.iz.fake.testMovie
 import com.bil403.iz.ui.detail.DetailUiState
@@ -39,7 +40,7 @@ class DetailViewModelTest {
     fun tearDown() = Dispatchers.resetMain()
 
     private fun TestScope.startViewModel(): DetailViewModel =
-        DetailViewModel(1, movies, FakeLibraryRepository(), FakeDiaryRepository()).also { vm ->
+        DetailViewModel(1, movies, FakeLibraryRepository(), FakeDiaryRepository(), FakeListRepository()).also { vm ->
             backgroundScope.launch(dispatcher) { vm.uiState.collect {} }
         }
 

@@ -3,6 +3,7 @@ package com.bil403.iz.data.repository
 import android.content.res.AssetManager
 import com.bil403.iz.data.local.dao.DemoDao
 import com.bil403.iz.data.local.entity.DiaryEntryEntity
+import com.bil403.iz.data.local.entity.UserListEntity
 import com.bil403.iz.data.local.entity.UserMovieStateEntity
 import com.bil403.iz.data.mapper.toEntity
 import com.bil403.iz.data.remote.dto.MovieDto
@@ -44,6 +45,9 @@ class DemoRepositoryImpl(
                     watchlistedAt = DEMO_MARK.takeIf { movieId in seed.watchlist },
                 )
             },
+            lists = seed.lists.map { list ->
+                UserListEntity(userId = userId, name = list.name, createdAt = DEMO_MARK) to list.movieIds
+            },
         )
     }
 
@@ -54,6 +58,12 @@ class DemoRepositoryImpl(
         @SerializedName("entries") val entries: List<DemoEntry>,
         @SerializedName("liked") val liked: List<Int>,
         @SerializedName("watchlist") val watchlist: List<Int>,
+        @SerializedName("lists") val lists: List<DemoList>,
+    )
+
+    private data class DemoList(
+        @SerializedName("name") val name: String,
+        @SerializedName("movie_ids") val movieIds: List<Int>,
     )
 
     private data class DemoEntry(
