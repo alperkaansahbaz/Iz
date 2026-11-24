@@ -1,0 +1,54 @@
+package com.bil403.iz.data.repository
+
+import com.bil403.iz.data.local.dao.MovieDao
+import com.bil403.iz.data.mapper.toDataError
+import com.bil403.iz.data.mapper.toDomain
+import com.bil403.iz.data.mapper.toEntity
+import com.bil403.iz.data.remote.TmdbApiService
+import com.bil403.iz.data.remote.dto.MoviePageDto
+import com.bil403.iz.domain.model.Feed
+import com.bil403.iz.domain.model.Genre
+import com.bil403.iz.domain.model.Movie
+import com.bil403.iz.domain.model.RefreshResult
+import com.bil403.iz.domain.repository.MovieRepository
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+
+/** Sözleşmenin gerçek hali. İş mantığı içermez: veriyi getirir, çevirir ve taşır (Hafta 4). */
+class MovieRepositoryImpl(
+    private val api: TmdbApiService,
+    private val movieDao: MovieDao,
+) : MovieRepository {
+
+    override fun observeFeed(feed: Feed): Flow<List<Movie>> =
+        movieDao.observeFeed(feed).map { entities -> entities.map { it.toDomain() } }
+
+    override fun observeGenres(): Flow<List<Genre>> =
+        movieDao.observeGenres().map { entities -> entities.map { it.toDomain() } }
+
+    override suspend fun refreshDiscover(): RefreshResult =
+        try {
+            // Üç istek aynı anda uçar; biri hata verirse diğerleri de iptal edilir (Structured Concurrency).
+            coroutineScope {
+                val trending = async { api.trendingMovies() }
+                val popular = async { api.popularMovies() }
+                val genres = async { api.genres() }
+
+                // Önce diske yaz. Ekranı güncelleyen, Room'un Flow'u olacak (SSOT).
+                movieDao.upsertGenres(genres.await().genres.orEmpty().mapNotNull { it.toEntity() })
+                movieDao.replaceFeed(Feed.TRENDING, trending.await().toEntities())
+                movieDao.replaceFeed(Feed.POPULAR, popular.await().toEntities())
+            }
+            RefreshResult.Success
+        } catch (e: CancellationException) {
+            throw e   // İptal bir hata değildir; yutulursa coroutine iptali bozulur.
+        } catch (e: Exception) {
+            RefreshResult.Failure(e.toDataError())
+        }
+
+    private fun MoviePageDto.toEntities() =
+        results.orEmpty().mapNotNull { it.toEntity() }.distinctBy { it.id }
+}

@@ -1,18 +1,22 @@
 package com.bil403.iz.di
 
 import android.content.Context
+import com.bil403.iz.data.local.IzDatabase
+import com.bil403.iz.data.remote.RetrofitClient
+import com.bil403.iz.data.repository.MovieRepositoryImpl
+import com.bil403.iz.domain.repository.MovieRepository
 
 /**
  * Elle bağımlılık enjeksiyonu (Hafta 3: "Bağımlılıkların Yönetimi ve Enjeksiyon Temeli").
  *
- * Sınıflar bağımlılıklarını kendileri yaratmaz (ör. ViewModel içinde `Room.databaseBuilder()`
- * çağırmak YASAK). Hepsi burada bir kez üretilir ve ihtiyaç duyanlara dışarıdan verilir.
- *
- * Adım 2'de doldurulacak:
- *  - IzDatabase (Singleton, Hafta 4)
- *  - TmdbApiService / Retrofit (Singleton, Hafta 5)
- *  - MovieRepository (arayüz → Impl, Hafta 4)
- *
- * Hilt haftası geldiğinde bu sınıfın görevini Hilt modülleri devralacak.
+ * Sınıflar bağımlılıklarını kendileri yaratmaz. Hepsi burada bir kez üretilir ve
+ * ihtiyaç duyanlara dışarıdan verilir. Dışarı açılan tip somut Impl değil, arayüzdür.
  */
-class AppContainer(private val context: Context)
+class AppContainer(context: Context) {
+
+    private val database by lazy { IzDatabase.getInstance(context) }
+
+    val movieRepository: MovieRepository by lazy {
+        MovieRepositoryImpl(api = RetrofitClient.api, movieDao = database.movieDao())
+    }
+}
