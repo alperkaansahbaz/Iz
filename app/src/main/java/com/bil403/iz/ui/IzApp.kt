@@ -1,5 +1,6 @@
 package com.bil403.iz.ui
 
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
@@ -55,7 +56,11 @@ fun IzApp() {
     ) { innerPadding ->
         IzNavHost(
             navController = navController,
-            modifier = Modifier.padding(innerPadding),
+            modifier = Modifier
+                .padding(innerPadding)
+                // "Bu boşluk zaten verildi" bilgisi: yoksa klavye açılınca alt menünün boşluğu
+                // imePadding ile üst üste toplanır ve arada boş bir şerit kalır.
+                .consumeWindowInsets(innerPadding),
         )
     }
 }

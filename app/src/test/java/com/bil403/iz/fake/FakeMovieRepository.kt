@@ -32,6 +32,15 @@ class FakeMovieRepository : MovieRepository {
     override suspend fun refreshDiscover(): RefreshResult = onRefresh()
 
     override suspend fun fetchDetail(movieId: Int): DataResult<MovieDetail> = onFetchDetail()
+
+    /** Hangi metinler için gerçekten istek atıldı? Debounce testinin kanıtı. */
+    val searchedQueries = mutableListOf<String>()
+    var onSearch: suspend (String) -> DataResult<List<Movie>> = { DataResult.Success(emptyList()) }
+
+    override suspend fun search(query: String): DataResult<List<Movie>> {
+        searchedQueries += query
+        return onSearch(query)
+    }
 }
 
 fun testMovie(id: Int, vararg genreIds: Int) =

@@ -15,6 +15,12 @@
     <string name="discover_stale">%1$s Kayıtlı liste gösteriliyor.</string>
     <string name="genre_all">Tümü</string>
 
+    <!-- Arama -->
+    <string name="search_hint">Film ara</string>
+    <string name="search_clear">Aramayı temizle</string>
+    <string name="search_idle">En az iki harf yaz, sonuçlar kendiliğinden gelsin.</string>
+    <string name="search_empty">“%1$s” için film bulunamadı.</string>
+
     <!-- Film detayı -->
     <string name="detail_play_trailer">Fragmanı izle</string>
     <string name="detail_open_youtube">YouTube\'da aç</string>
@@ -39,7 +45,6 @@
     <string name="error_unknown">Beklenmeyen bir hata oluştu.</string>
 
     <!-- Yer tutucular: her biri kendi adımında gerçek ekranla değişecek -->
-    <string name="placeholder_search">Yazdıkça film arama burada olacak.</string>
     <string name="placeholder_diary">İzleme kayıtların bilet koçanları olarak burada olacak.</string>
     <string name="placeholder_profile">İstatistiklerin, beğenilerin ve izleme listen burada olacak.</string>
     <string name="placeholder_step">%1$d. ADIMDA GELİYOR</string>

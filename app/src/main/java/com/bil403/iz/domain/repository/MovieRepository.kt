@@ -24,4 +24,7 @@ interface MovieRepository {
      * Temel bilgiyi Room'a yazar; süre, oyuncular ve fragman gibi önbelleğe alınmayan ekleri döndürür.
      */
     suspend fun fetchDetail(movieId: Int): DataResult<MovieDetail>
+
+    /** SSOT'nin bilinçli istisnası: her harfte değişen geçici sonuçlar diske yazılmaz. */
+    suspend fun search(query: String): DataResult<List<Movie>>
 }

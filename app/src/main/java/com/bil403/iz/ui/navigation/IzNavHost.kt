@@ -10,6 +10,7 @@ import com.bil403.iz.R
 import com.bil403.iz.ui.common.PlaceholderScreen
 import com.bil403.iz.ui.detail.DetailScreen
 import com.bil403.iz.ui.discover.DiscoverScreen
+import com.bil403.iz.ui.search.SearchScreen
 
 /**
  * Uygulamanın "haritası": hangi rota hangi ekranı çizer.
@@ -30,7 +31,7 @@ fun IzNavHost(
             DiscoverScreen(onMovieClick = { movieId -> navController.navigate(DetailRoute(movieId)) })
         }
         composable<SearchRoute> {
-            PlaceholderScreen(stringResource(R.string.tab_search), stringResource(R.string.placeholder_search), step = 4)
+            SearchScreen(onMovieClick = { movieId -> navController.navigate(DetailRoute(movieId)) })
         }
         composable<DiaryRoute> {
             PlaceholderScreen(stringResource(R.string.tab_diary), stringResource(R.string.placeholder_diary), step = 5)

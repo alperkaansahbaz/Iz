@@ -67,6 +67,15 @@ class MovieRepositoryImpl(
             DataResult.Failure(e.toDataError())
         }
 
+    override suspend fun search(query: String): DataResult<List<Movie>> =
+        try {
+            DataResult.Success(api.searchMovies(query).toEntities().map { it.toDomain() })
+        } catch (e: CancellationException) {
+            throw e   // Yeni harf yazılınca flatMapLatest bu isteği iptal eder; hata sayılmamalı.
+        } catch (e: Exception) {
+            DataResult.Failure(e.toDataError())
+        }
+
     private fun MoviePageDto.toEntities() =
         results.orEmpty().mapNotNull { it.toEntity() }.distinctBy { it.id }
 }

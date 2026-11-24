@@ -22,6 +22,15 @@ interface TmdbApiService {
         @Query("page") page: Int = 1,
     ): MoviePageDto
 
+    /** Kullanıcının yazdığı metni Retrofit kendisi URL'e uygun hale çevirir (boşluk, ş, ğ...). */
+    @GET("search/movie")
+    suspend fun searchMovies(
+        @Query("query") query: String,
+        @Query("language") language: String = LANGUAGE,
+        @Query("page") page: Int = 1,
+        @Query("include_adult") includeAdult: Boolean = false,
+    ): MoviePageDto
+
     @GET("genre/movie/list")
     suspend fun genres(@Query("language") language: String = LANGUAGE): GenreListDto
 
