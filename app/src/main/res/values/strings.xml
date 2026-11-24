@@ -15,7 +15,22 @@
     <string name="discover_stale">%1$s Kayıtlı liste gösteriliyor.</string>
     <string name="genre_all">Tümü</string>
 
+    <!-- Film detayı -->
+    <string name="detail_play_trailer">Fragmanı izle</string>
+    <string name="detail_open_youtube">YouTube\'da aç</string>
+    <string name="detail_like">Beğen</string>
+    <string name="detail_liked">Beğendin</string>
+    <string name="detail_add_watchlist">İzlenecek</string>
+    <string name="detail_in_watchlist">Listende</string>
+    <string name="detail_score">TMDB %1$s</string>
+    <string name="detail_runtime">%1$d sa %2$d dk</string>
+    <string name="detail_runtime_short">%1$d dk</string>
+    <string name="detail_no_overview">Bu film için Türkçe özet yok.</string>
+    <string name="detail_cast">OYUNCULAR</string>
+    <string name="detail_extras_failed">%1$s Fragman ve oyuncular gösterilemiyor.</string>
+
     <!-- Ortak -->
+    <string name="action_back">Geri</string>
     <string name="action_retry">Tekrar dene</string>
     <string name="error_no_connection">TMDB\'ye ulaşılamadı. İnternet bağlantını kontrol et.</string>
     <string name="error_unauthorized">TMDB anahtarı eksik ya da geçersiz.</string>
@@ -27,6 +42,5 @@
     <string name="placeholder_search">Yazdıkça film arama burada olacak.</string>
     <string name="placeholder_diary">İzleme kayıtların bilet koçanları olarak burada olacak.</string>
     <string name="placeholder_profile">İstatistiklerin, beğenilerin ve izleme listen burada olacak.</string>
-    <string name="placeholder_detail">Film #%1$d için detay, fragman ve günlüğe ekle burada olacak.</string>
     <string name="placeholder_step">%1$d. ADIMDA GELİYOR</string>
 </resources>

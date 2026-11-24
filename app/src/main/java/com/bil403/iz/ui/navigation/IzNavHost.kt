@@ -6,9 +6,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import androidx.navigation.toRoute
 import com.bil403.iz.R
 import com.bil403.iz.ui.common.PlaceholderScreen
+import com.bil403.iz.ui.detail.DetailScreen
 import com.bil403.iz.ui.discover.DiscoverScreen
 
 /**
@@ -38,14 +38,9 @@ fun IzNavHost(
         composable<ProfileRoute> {
             PlaceholderScreen(stringResource(R.string.tab_profile), stringResource(R.string.placeholder_profile), step = 6)
         }
-        composable<DetailRoute> { backStackEntry ->
-            // toRoute(): Gelen argümanlar tipli DetailRoute nesnesine geri dönüştürülür.
-            val route = backStackEntry.toRoute<DetailRoute>()
-            PlaceholderScreen(
-                title = "Detay",
-                description = stringResource(R.string.placeholder_detail, route.movieId),
-                step = 3,
-            )
+        composable<DetailRoute> {
+            // Film kimliğini DetailViewModel'in Factory'si, SavedStateHandle.toRoute() ile okur.
+            DetailScreen(onBack = { navController.popBackStack() })
         }
     }
 }
