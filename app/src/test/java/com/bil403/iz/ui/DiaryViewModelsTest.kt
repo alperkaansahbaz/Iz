@@ -1,0 +1,127 @@
+package com.bil403.iz.ui
+
+import com.bil403.iz.data.mapper.toEntity
+import com.bil403.iz.domain.model.DiaryDraft
+import com.bil403.iz.domain.model.DiaryEntry
+import com.bil403.iz.fake.FakeDiaryRepository
+import com.bil403.iz.fake.FakeMovieRepository
+import com.bil403.iz.fake.testMovie
+import com.bil403.iz.ui.components.formatStars
+import com.bil403.iz.ui.diary.DiaryEditorViewModel
+import com.bil403.iz.ui.diary.DiaryUiState
+import com.bil403.iz.ui.diary.DiaryViewModel
+import com.bil403.iz.ui.diary.EditorResult
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import java.time.LocalDate
+import java.time.YearMonth
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class DiaryViewModelsTest {
+
+    private val dispatcher = UnconfinedTestDispatcher()
+    private val diary = FakeDiaryRepository()
+    private val movies = FakeMovieRepository().apply { movie.value = testMovie(1) }
+    private val today = LocalDate.of(2026, 11, 24)
+
+    private fun entry(id: Long, date: LocalDate) =
+        DiaryEntry(id, testMovie(1), date, 8, "Güzel", isRewatch = false, isLiked = false)
+
+    private fun editor(entryId: Long = 0) = DiaryEditorViewModel(1, entryId, movies, diary, today)
+
+    @Before
+    fun setUp() = Dispatchers.setMain(dispatcher)
+
+    @After
+    fun tearDown() = Dispatchers.resetMain()
+
+    @Test
+    fun `kayitlar aylara gore gruplanir`() = runTest(dispatcher) {
+        diary.entries.value = listOf(
+            entry(3, LocalDate.of(2026, 11, 20)),
+            entry(2, LocalDate.of(2026, 11, 2)),
+            entry(1, LocalDate.of(2026, 10, 30)),
+        )
+        val vm = DiaryViewModel(diary)
+        backgroundScope.launch(dispatcher) { vm.uiState.collect {} }
+        val months = (vm.uiState.value as DiaryUiState.Success).months
+        assertEquals(listOf(YearMonth.of(2026, 11), YearMonth.of(2026, 10)), months.map { it.month })
+        assertEquals(listOf(3L, 2L), months.first().entries.map { it.id })
+    }
+
+    @Test
+    fun `kayit yoksa Empty`() = runTest(dispatcher) {
+        val vm = DiaryViewModel(diary)
+        backgroundScope.launch(dispatcher) { vm.uiState.collect {} }
+        assertEquals(DiaryUiState.Empty, vm.uiState.value)
+    }
+
+    @Test
+    fun `gelecek tarih bugune cekilir`() = runTest(dispatcher) {
+        val vm = editor()
+        vm.onDateChange(today.plusDays(3))
+        assertEquals(today, vm.uiState.value.watchedOn)
+    }
+
+    @Test
+    fun `daha once izlenen filmde tekrar isareti hazir gelir`() = runTest(dispatcher) {
+        assertFalse(editor().uiState.value.isRewatch)
+        diary.entries.value = listOf(entry(1, today))
+        assertTrue(editor().uiState.value.isRewatch)
+    }
+
+    @Test
+    fun `cift dokunus tek kayit olusturur`() = runTest(dispatcher) {
+        val vm = editor()
+        vm.onRatingChange(9)
+        vm.save("  İyiydi ")
+        vm.save("  İyiydi ")
+        assertEquals(1, diary.saved.size)
+        assertEquals(9, diary.saved.single().ratingHalf)
+        assertTrue(vm.uiState.value.finished is EditorResult.Added)
+    }
+
+    @Test
+    fun `var olan kayit formu doldurur, kaydedince guncellenir`() = runTest(dispatcher) {
+        diary.entries.value = listOf(entry(7, LocalDate.of(2026, 11, 1)))
+        val vm = editor(entryId = 7)
+        assertEquals("Güzel", vm.uiState.value.initialReview)
+        assertEquals(LocalDate.of(2026, 11, 1), vm.uiState.value.watchedOn)
+        vm.save("Yeni")
+        assertEquals(7L, diary.saved.single().id)
+        assertEquals(EditorResult.Updated, vm.uiState.value.finished)
+    }
+
+    @Test
+    fun `silme sadece var olan kayitta calisir`() = runTest(dispatcher) {
+        editor().delete()
+        assertTrue(diary.deleted.isEmpty())
+        diary.entries.value = listOf(entry(7, today))
+        editor(entryId = 7).delete()
+        assertEquals(listOf(7L), diary.deleted)
+    }
+
+    @Test
+    fun `bos inceleme ve gecersiz puan null olarak yazilir`() {
+        val row = DiaryDraft(movieId = 1, watchedOn = today, ratingHalf = 11, review = "   ").toEntity(createdAt = 1)
+        assertNull(row.review)
+        assertNull(row.ratingHalf)
+    }
+
+    @Test
+    fun `yarim yildiz metni`() {
+        assertEquals(listOf("½", "1", "3½", "5"), listOf(1, 2, 7, 10).map(::formatStars))
+    }
+}

@@ -18,6 +18,8 @@ sealed interface DetailUiState {
     data class Success(
         val movie: Movie,
         val library: LibraryState,
+        /** Günlükteki kayıt sayısı. 0 = henüz izlenmedi. */
+        val watchCount: Int,
         val extras: ExtrasState,
     ) : DetailUiState
 }

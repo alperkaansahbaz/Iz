@@ -73,12 +73,14 @@ private const val PROFILE_BASE_URL = "https://image.tmdb.org/t/p/w185"
 @Composable
 fun DetailScreen(
     onBack: () -> Unit,
+    onAddToDiary: (Int) -> Unit,
     viewModel: DetailViewModel = viewModel(factory = DetailViewModel.Factory),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     DetailContent(
         state = state,
         onBack = onBack,
+        onAddToDiary = onAddToDiary,
         onLikeClick = viewModel::onLikeClick,
         onWatchlistClick = viewModel::onWatchlistClick,
         onRetry = viewModel::loadExtras,
@@ -90,6 +92,7 @@ fun DetailScreen(
 fun DetailContent(
     state: DetailUiState,
     onBack: () -> Unit,
+    onAddToDiary: (Int) -> Unit,
     onLikeClick: () -> Unit,
     onWatchlistClick: () -> Unit,
     onRetry: () -> Unit,
@@ -98,7 +101,13 @@ fun DetailContent(
         when (state) {
             DetailUiState.Loading -> LoadingView()
             is DetailUiState.Error -> ErrorView(state.error, onRetry)
-            is DetailUiState.Success -> MovieBody(state, onLikeClick, onWatchlistClick, onRetry)
+            is DetailUiState.Success -> MovieBody(
+                state = state,
+                onAddToDiary = { onAddToDiary(state.movie.id) },
+                onLikeClick = onLikeClick,
+                onWatchlistClick = onWatchlistClick,
+                onRetry = onRetry,
+            )
         }
         FilledIconButton(
             onClick = onBack,
@@ -116,6 +125,7 @@ fun DetailContent(
 @Composable
 private fun MovieBody(
     state: DetailUiState.Success,
+    onAddToDiary: () -> Unit,
     onLikeClick: () -> Unit,
     onWatchlistClick: () -> Unit,
     onRetry: () -> Unit,
@@ -149,6 +159,21 @@ private fun MovieBody(
                 )
             }
             LibraryButtons(state.library, onLikeClick, onWatchlistClick)
+            Button(
+                onClick = onAddToDiary,
+                modifier = Modifier.fillMaxWidth(),
+                shape = MaterialTheme.shapes.small,
+            ) {
+                Icon(painterResource(R.drawable.ic_plus), contentDescription = null, Modifier.size(18.dp))
+                Text(stringResource(R.string.detail_add_diary), Modifier.padding(start = 8.dp))
+            }
+            if (state.watchCount > 0) {
+                Text(
+                    text = stringResource(R.string.detail_watch_count, state.watchCount),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             (state.extras as? ExtrasState.Failed)?.let { failed -> ExtrasError(failed.error, onRetry) }
             Text(
                 text = state.movie.overview.ifBlank { stringResource(R.string.detail_no_overview) },
@@ -370,11 +395,12 @@ private fun DetailPreview() {
                 state = DetailUiState.Success(
                     movie = Movie(1, "Örnek Film", "Kısa bir özet.", null, null, null, 8.2, listOf(1)),
                     library = LibraryState(isLiked = true),
+                    watchCount = 1,
                     extras = ExtrasState.Ready(
                         MovieDetail(166, listOf("Dram"), listOf(CastMember(1, "Oyuncu", "Rol", null)), Trailer("x", "Fragman")),
                     ),
                 ),
-                onBack = {}, onLikeClick = {}, onWatchlistClick = {}, onRetry = {},
+                onBack = {}, onAddToDiary = {}, onLikeClick = {}, onWatchlistClick = {}, onRetry = {},
             )
         }
     }

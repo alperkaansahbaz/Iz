@@ -9,12 +9,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
-import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.bil403.iz.ui.navigation.IzBottomBar
 import com.bil403.iz.ui.navigation.IzNavHost
 import com.bil403.iz.ui.navigation.TopLevelDestination
+import com.bil403.iz.ui.navigation.navigateToTab
 
 /**
  * Uygulamanın kök Composable'ı: alt menü + o an açık olan ekran.
@@ -39,18 +39,7 @@ fun IzApp() {
         modifier = Modifier.fillMaxSize(),
         bottomBar = {
             if (selectedTab != null) {
-                IzBottomBar(
-                    selected = selectedTab,
-                    onSelect = { tab ->
-                        navController.navigate(tab.route) {
-                            // Sekmeler arasında gidip gelirken geri yığını şişmesin:
-                            // başlangıç ekranına kadar temizle, ama sekmelerin durumunu sakla.
-                            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                            launchSingleTop = true   // Aynı sekmeye tekrar basınca kopyası açılmasın
-                            restoreState = true      // Sekmeye geri dönünce kaldığı yerden devam etsin
-                        }
-                    },
-                )
+                IzBottomBar(selected = selectedTab, onSelect = navController::navigateToTab)
             }
         },
     ) { innerPadding ->

@@ -21,6 +21,9 @@ import kotlin.reflect.KClass
 /** Parametreli rota: hangi filmin açılacağı tipli bir alan olarak taşınır. */
 @Serializable data class DetailRoute(val movieId: Int)
 
+/** entryId = 0: yeni kayıt. Doluysa var olan kaydın düzenlenmesi. */
+@Serializable data class DiaryEditorRoute(val movieId: Int, val entryId: Long = 0)
+
 /**
  * Alt menüdeki 4 sekme. enum: sekme sayısı sabit ve derleyici tamamını bilir.
  * Yeni bir sekme eklemek = buraya bir satır eklemek.

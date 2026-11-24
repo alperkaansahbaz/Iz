@@ -12,6 +12,7 @@ import com.bil403.iz.domain.model.DataError
 import com.bil403.iz.domain.model.DataResult
 import com.bil403.iz.domain.model.LibraryState
 import com.bil403.iz.domain.model.Movie
+import com.bil403.iz.domain.repository.DiaryRepository
 import com.bil403.iz.domain.repository.LibraryRepository
 import com.bil403.iz.domain.repository.MovieRepository
 import com.bil403.iz.ui.navigation.DetailRoute
@@ -26,6 +27,7 @@ class DetailViewModel(
     private val movieId: Int,
     private val movieRepository: MovieRepository,
     private val libraryRepository: LibraryRepository,
+    diaryRepository: DiaryRepository,
 ) : ViewModel() {
 
     private val extras = MutableStateFlow<ExtrasState>(ExtrasState.Loading)
@@ -33,6 +35,7 @@ class DetailViewModel(
     val uiState: StateFlow<DetailUiState> = combine(
         movieRepository.observeMovie(movieId),
         libraryRepository.observeState(movieId),
+        diaryRepository.observeWatchCount(movieId),
         extras,
         ::toUiState,
     ).stateIn(
@@ -64,9 +67,14 @@ class DetailViewModel(
         viewModelScope.launch { libraryRepository.toggleWatchlist(movieId) }
     }
 
-    private fun toUiState(movie: Movie?, library: LibraryState, extras: ExtrasState): DetailUiState =
+    private fun toUiState(
+        movie: Movie?,
+        library: LibraryState,
+        watchCount: Int,
+        extras: ExtrasState,
+    ): DetailUiState =
         when {
-            movie != null -> DetailUiState.Success(movie, library, extras)
+            movie != null -> DetailUiState.Success(movie, library, watchCount, extras)
             extras is ExtrasState.Failed -> DetailUiState.Error(extras.error)
             // İstek başarılı ama yanıtta kullanılabilir film yok (kimliği ya da adı eksik).
             extras is ExtrasState.Ready -> DetailUiState.Error(DataError.NOT_FOUND)
@@ -79,7 +87,12 @@ class DetailViewModel(
                 val container = (this[APPLICATION_KEY] as IzApplication).container
                 // SavedStateHandle gezinme argümanlarını taşır; süreç ölüp dirilse bile film kimliği kaybolmaz.
                 val route = createSavedStateHandle().toRoute<DetailRoute>()
-                DetailViewModel(route.movieId, container.movieRepository, container.libraryRepository)
+                DetailViewModel(
+                    movieId = route.movieId,
+                    movieRepository = container.movieRepository,
+                    libraryRepository = container.libraryRepository,
+                    diaryRepository = container.diaryRepository,
+                )
             }
         }
     }

@@ -22,7 +22,7 @@ import com.bil403.iz.ui.theme.IzTheme
 
 private const val IMAGE_BASE_URL = "https://image.tmdb.org/t/p/w342"
 
-/** Film afişi. Stateless: film bilgisi aşağı gelir, tıklama yukarı çıkar (Hafta 2: UDF). */
+/** Dokunulabilir film afişi. Stateless: film bilgisi aşağı gelir, tıklama yukarı çıkar (Hafta 2: UDF). */
 @Composable
 fun PosterCard(
     title: String,
@@ -30,19 +30,34 @@ fun PosterCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    Box(
+        modifier
+            .clip(MaterialTheme.shapes.small)
+            .clickable(onClick = onClick),
+    ) {
+        PosterImage(title, posterPath)
+    }
+}
+
+/** Afişin kendisi. Dokunma davranışı yok; bilet koçanı gibi başka kartların içinde de kullanılır. */
+@Composable
+fun PosterImage(
+    title: String,
+    posterPath: String?,
+    modifier: Modifier = Modifier,
+) {
     // Modifier sırası önemli: önce kırp, sonra boya. Tersi olsaydı zemin köşelerden taşardı.
     Box(
         modifier = modifier
             .aspectRatio(2f / 3f)
             .clip(MaterialTheme.shapes.small)
-            .background(MaterialTheme.colorScheme.surfaceVariant)
-            .clickable(onClick = onClick),
+            .background(MaterialTheme.colorScheme.surfaceVariant),
         contentAlignment = Alignment.Center,
     ) {
         // Afiş inene kadar (ya da hiç yoksa) altta film adı okunur.
         Text(
             text = title,
-            modifier = Modifier.padding(8.dp),
+            modifier = Modifier.padding(6.dp),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,

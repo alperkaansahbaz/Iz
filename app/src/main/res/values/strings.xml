@@ -35,7 +35,37 @@
     <string name="detail_cast">OYUNCULAR</string>
     <string name="detail_extras_failed">%1$s Fragman ve oyuncular gösterilemiyor.</string>
 
+    <string name="detail_add_diary">Günlüğe ekle</string>
+    <string name="detail_watch_count">%1$d kez izledin</string>
+
+    <!-- Günlük -->
+    <string name="diary_title">GÜNLÜK</string>
+    <string name="diary_add">Yeni kayıt ekle</string>
+    <string name="diary_empty_title">Günlüğün boş</string>
+    <string name="diary_empty_body">İzlediğin bir filmi bul, günlüğe ekle. Her film burada bir bilet koçanı olarak kalır.</string>
+    <string name="diary_find_movie">Film ara</string>
+    <string name="diary_rewatch_badge">TEKRAR</string>
+    <string name="diary_stamp">İZLENDİ</string>
+    <string name="rating_description">5 üzerinden %1$s yıldız</string>
+    <string name="rating_none">Puan verilmedi</string>
+
+    <!-- Günlük kaydı düzenleyicisi -->
+    <string name="editor_title_new">YENİ KAYIT</string>
+    <string name="editor_title_edit">KAYDI DÜZENLE</string>
+    <string name="editor_date">İZLEDİĞİN TARİH</string>
+    <string name="editor_rating">PUANIN</string>
+    <string name="editor_review">İNCELEME</string>
+    <string name="editor_review_hint">Film sende ne iz bıraktı?</string>
+    <string name="editor_rewatch">Bu filmi daha önce de izlemiştim</string>
+    <string name="editor_add">Günlüğe ekle</string>
+    <string name="editor_update">Değişiklikleri kaydet</string>
+    <string name="editor_delete">Kaydı sil</string>
+    <string name="editor_delete_title">Kayıt silinsin mi?</string>
+    <string name="editor_delete_body">Bu bilet koçanı günlüğünden kalkar. Bu işlem geri alınamaz.</string>
+
     <!-- Ortak -->
+    <string name="action_ok">Tamam</string>
+    <string name="action_cancel">Vazgeç</string>
     <string name="action_back">Geri</string>
     <string name="action_retry">Tekrar dene</string>
     <string name="error_no_connection">TMDB\'ye ulaşılamadı. İnternet bağlantını kontrol et.</string>
@@ -45,7 +75,6 @@
     <string name="error_unknown">Beklenmeyen bir hata oluştu.</string>
 
     <!-- Yer tutucular: her biri kendi adımında gerçek ekranla değişecek -->
-    <string name="placeholder_diary">İzleme kayıtların bilet koçanları olarak burada olacak.</string>
     <string name="placeholder_profile">İstatistiklerin, beğenilerin ve izleme listen burada olacak.</string>
     <string name="placeholder_step">%1$d. ADIMDA GELİYOR</string>
 </resources>
