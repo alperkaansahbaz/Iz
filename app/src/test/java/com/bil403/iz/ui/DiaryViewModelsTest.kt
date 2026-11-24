@@ -115,7 +115,7 @@ class DiaryViewModelsTest {
 
     @Test
     fun `bos inceleme ve gecersiz puan null olarak yazilir`() {
-        val row = DiaryDraft(movieId = 1, watchedOn = today, ratingHalf = 11, review = "   ").toEntity(createdAt = 1)
+        val row = DiaryDraft(movieId = 1, watchedOn = today, ratingHalf = 11, review = "   ").toEntity(userId = 1, createdAt = 1)
         assertNull(row.review)
         assertNull(row.ratingHalf)
     }

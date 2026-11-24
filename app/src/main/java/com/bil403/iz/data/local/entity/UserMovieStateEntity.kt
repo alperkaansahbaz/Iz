@@ -4,18 +4,23 @@ import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
-import androidx.room.PrimaryKey
 
 /**
- * Kullanıcının beğenisi ve izleme listesi. movies tablosundan bilerek ayrı:
- * orası API önbelleği, her yenilemede üzerine yazılır.
+ * Bir kullanıcının bir filmle ilişkisi. Birincil anahtar İKİ sütun: aynı filmi iki kişi
+ * ayrı ayrı beğenebilir. movies tablosundan bilerek ayrı: orası API önbelleği.
  *
  * Boolean'lar SQLite'ta 0/1 (INTEGER) olarak durur (Hafta 4: Boolean dönüşüm sırrı).
- * İndeksler "beğenilenler" ve "izlenecekler" sorgularını hızlandırır.
  */
 @Entity(
     tableName = "user_movie_state",
+    primaryKeys = ["user_id", "movie_id"],
     foreignKeys = [
+        ForeignKey(
+            entity = UserEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["user_id"],
+            onDelete = ForeignKey.CASCADE,
+        ),
         ForeignKey(
             entity = MovieEntity::class,
             parentColumns = ["id"],
@@ -23,10 +28,11 @@ import androidx.room.PrimaryKey
             onDelete = ForeignKey.CASCADE,
         ),
     ],
-    indices = [Index("is_liked"), Index("in_watchlist")],
+    indices = [Index("movie_id"), Index("user_id", "is_liked"), Index("user_id", "in_watchlist")],
 )
 data class UserMovieStateEntity(
-    @PrimaryKey @ColumnInfo(name = "movie_id") val movieId: Int,
+    @ColumnInfo(name = "user_id") val userId: Long,
+    @ColumnInfo(name = "movie_id") val movieId: Int,
     @ColumnInfo(name = "is_liked") val isLiked: Boolean = false,
     @ColumnInfo(name = "in_watchlist") val inWatchlist: Boolean = false,
     @ColumnInfo(name = "liked_at") val likedAt: Long? = null,

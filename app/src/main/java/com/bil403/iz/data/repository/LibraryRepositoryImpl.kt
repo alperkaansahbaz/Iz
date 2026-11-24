@@ -5,23 +5,33 @@ import com.bil403.iz.data.mapper.toDomain
 import com.bil403.iz.domain.model.LibraryState
 import com.bil403.iz.domain.model.Movie
 import com.bil403.iz.domain.repository.LibraryRepository
+import com.bil403.iz.domain.repository.SessionProvider
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-class LibraryRepositoryImpl(private val libraryDao: LibraryDao) : LibraryRepository {
+class LibraryRepositoryImpl(
+    private val libraryDao: LibraryDao,
+    private val session: SessionProvider,
+) : LibraryRepository {
 
     override fun observeState(movieId: Int): Flow<LibraryState> =
-        libraryDao.observe(movieId).map { it.toDomain() }
+        session.scoped(LibraryState()) { userId -> libraryDao.observe(userId, movieId).map { it.toDomain() } }
 
     override fun observeLiked(): Flow<List<Movie>> =
-        libraryDao.observeLiked().map { rows -> rows.map { it.toDomain() } }
+        session.scoped(emptyList()) { userId ->
+            libraryDao.observeLiked(userId).map { rows -> rows.map { it.toDomain() } }
+        }
 
     override fun observeWatchlist(): Flow<List<Movie>> =
-        libraryDao.observeWatchlist().map { rows -> rows.map { it.toDomain() } }
+        session.scoped(emptyList()) { userId ->
+            libraryDao.observeWatchlist(userId).map { rows -> rows.map { it.toDomain() } }
+        }
 
-    override suspend fun toggleLiked(movieId: Int) =
-        libraryDao.toggleLiked(movieId, System.currentTimeMillis())
+    override suspend fun toggleLiked(movieId: Int) = session.withUser { userId ->
+        libraryDao.toggleLiked(userId, movieId, System.currentTimeMillis())
+    }
 
-    override suspend fun toggleWatchlist(movieId: Int) =
-        libraryDao.toggleWatchlist(movieId, System.currentTimeMillis())
+    override suspend fun toggleWatchlist(movieId: Int) = session.withUser { userId ->
+        libraryDao.toggleWatchlist(userId, movieId, System.currentTimeMillis())
+    }
 }

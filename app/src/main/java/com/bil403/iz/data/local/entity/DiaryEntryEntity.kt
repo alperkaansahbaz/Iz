@@ -17,16 +17,23 @@ import java.time.LocalDate
     tableName = "diary_entries",
     foreignKeys = [
         ForeignKey(
+            entity = UserEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["user_id"],
+            onDelete = ForeignKey.CASCADE,      // Hesap silinince günlüğü de silinir
+        ),
+        ForeignKey(
             entity = MovieEntity::class,
             parentColumns = ["id"],
             childColumns = ["movie_id"],
             onDelete = ForeignKey.CASCADE,
         ),
     ],
-    indices = [Index("movie_id"), Index("watched_on")],
+    indices = [Index("user_id", "watched_on"), Index("movie_id")],
 )
 data class DiaryEntryEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    @ColumnInfo(name = "user_id") val userId: Long,
     @ColumnInfo(name = "movie_id") val movieId: Int,
     @ColumnInfo(name = "watched_on") val watchedOn: LocalDate,
     /** Yarım yıldız sayısı: 1..10, null = puan yok. Tam sayı, ondalık yuvarlama hatası olmaz. */
@@ -36,9 +43,9 @@ data class DiaryEntryEntity(
     @ColumnInfo(name = "created_at") val createdAt: Long,
 )
 
-/** Kayıt + filmi + kullanıcının filmle ilişkisi. Room üç tabloyu tek nesnede toplar. */
+/** Kayıt + filmi + o kullanıcının beğenisi. Beğeni sorgudaki LEFT JOIN'den gelir. */
 data class DiaryEntryWithMovie(
     @Embedded val entry: DiaryEntryEntity,
+    @ColumnInfo(name = "is_liked") val isLiked: Boolean,
     @Relation(parentColumn = "movie_id", entityColumn = "id") val movie: MovieEntity,
-    @Relation(parentColumn = "movie_id", entityColumn = "movie_id") val state: UserMovieStateEntity?,
 )

@@ -5,12 +5,14 @@ import com.bil403.iz.BuildConfig
 import com.bil403.iz.data.local.IzDatabase
 import com.bil403.iz.data.network.ConnectivityNetworkMonitor
 import com.bil403.iz.data.remote.RetrofitClient
+import com.bil403.iz.data.repository.AccountRepositoryImpl
 import com.bil403.iz.data.repository.BrowseRepositoryImpl
 import com.bil403.iz.data.repository.DemoRepositoryImpl
 import com.bil403.iz.data.repository.DiaryRepositoryImpl
 import com.bil403.iz.data.repository.LibraryRepositoryImpl
 import com.bil403.iz.data.repository.MovieRepositoryImpl
 import com.bil403.iz.data.repository.SearchHistoryRepositoryImpl
+import com.bil403.iz.domain.repository.AccountRepository
 import com.bil403.iz.domain.repository.BrowseRepository
 import com.bil403.iz.domain.repository.DemoRepository
 import com.bil403.iz.domain.repository.DiaryRepository
@@ -29,6 +31,11 @@ class AppContainer(context: Context) {
 
     private val database by lazy { IzDatabase.getInstance(context) }
 
+    /** Tek nesne, iki rol: ekranlara hesap işlemleri, diğer depolara oturum bilgisi. */
+    private val accounts by lazy { AccountRepositoryImpl(database.userDao()) }
+
+    val accountRepository: AccountRepository get() = accounts
+
     val networkMonitor: NetworkMonitor by lazy { ConnectivityNetworkMonitor(context) }
 
     val movieRepository: MovieRepository by lazy {
@@ -36,21 +43,21 @@ class AppContainer(context: Context) {
     }
 
     val libraryRepository: LibraryRepository by lazy {
-        LibraryRepositoryImpl(libraryDao = database.libraryDao())
+        LibraryRepositoryImpl(libraryDao = database.libraryDao(), session = accounts)
     }
 
     val diaryRepository: DiaryRepository by lazy {
-        DiaryRepositoryImpl(diaryDao = database.diaryDao())
+        DiaryRepositoryImpl(diaryDao = database.diaryDao(), session = accounts)
     }
 
     val browseRepository: BrowseRepository by lazy { BrowseRepositoryImpl(RetrofitClient.api) }
 
     val searchHistoryRepository: SearchHistoryRepository by lazy {
-        SearchHistoryRepositoryImpl(database.searchHistoryDao())
+        SearchHistoryRepositoryImpl(dao = database.searchHistoryDao(), session = accounts)
     }
 
     /** Yayın derlemesinde null: demo menüsü hiç görünmez. */
     val demoRepository: DemoRepository? by lazy {
-        if (BuildConfig.DEBUG) DemoRepositoryImpl(context.assets, database.demoDao()) else null
+        if (BuildConfig.DEBUG) DemoRepositoryImpl(context.assets, database.demoDao(), accounts) else null
     }
 }

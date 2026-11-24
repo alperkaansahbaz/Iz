@@ -2,6 +2,27 @@
     <string name="app_name">İz</string>
     <string name="app_tagline">İzlediğin her filmin izi</string>
 
+    <!-- Hesap -->
+    <string name="auth_login">Giriş yap</string>
+    <string name="auth_register">Kayıt ol</string>
+    <string name="auth_register_action">Hesabımı oluştur</string>
+    <string name="auth_guest">Misafir olarak devam et</string>
+    <string name="auth_name">Adın</string>
+    <string name="auth_username">Kullanıcı adı</string>
+    <string name="auth_password">Şifre</string>
+    <string name="auth_password_repeat">Şifre (tekrar)</string>
+    <string name="auth_show">Göster</string>
+    <string name="auth_hide">Gizle</string>
+    <string name="auth_claim_guest">Misafirken tuttuğum kayıtları bu hesaba aktar</string>
+    <string name="auth_upgrade_body">Günlüğün ve beğenilerin yeni hesabına geçer, hiçbir kaydın kaybolmaz.</string>
+    <string name="auth_local_note">Hesabın yalnızca bu cihazda durur, internete gönderilmez.</string>
+    <string name="auth_error_name">1 ile 30 karakter arasında bir ad yaz.</string>
+    <string name="auth_error_username">3–20 karakter; küçük harf, rakam, nokta ve alt çizgi (Türkçe harf yok).</string>
+    <string name="auth_error_password">Şifre en az 8 karakter olmalı.</string>
+    <string name="auth_error_mismatch">Şifreler aynı değil.</string>
+    <string name="auth_error_taken">Bu kullanıcı adı alınmış.</string>
+    <string name="auth_error_credentials">Kullanıcı adı ya da şifre yanlış.</string>
+
     <!-- Alt menü sekmeleri -->
     <string name="tab_discover">Keşfet</string>
     <string name="tab_search">Ara</string>
@@ -90,7 +111,9 @@
     <string name="error_unknown">Beklenmeyen bir hata oluştu.</string>
 
     <!-- Profil -->
-    <string name="profile_title">PROFİLİN</string>
+    <string name="profile_guest_note">Hesapsız kullanıyorsun</string>
+    <string name="profile_upgrade">Hesap oluştur</string>
+    <string name="profile_logout">Çıkış yap</string>
     <string name="profile_tab_stats">İstatistik</string>
     <string name="profile_tab_liked">Beğeni %1$d</string>
     <string name="profile_tab_watchlist">İzlenecek %1$d</string>

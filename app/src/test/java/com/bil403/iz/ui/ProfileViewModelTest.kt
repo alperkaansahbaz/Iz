@@ -1,6 +1,7 @@
 package com.bil403.iz.ui
 
 import com.bil403.iz.domain.model.DiaryEntry
+import com.bil403.iz.fake.FakeAccountRepository
 import com.bil403.iz.fake.FakeDiaryRepository
 import com.bil403.iz.fake.FakeLibraryRepository
 import com.bil403.iz.fake.FakeMovieRepository
@@ -37,7 +38,7 @@ class ProfileViewModelTest {
 
     @Test
     fun `gunluge kayit eklenince istatistik kendiliginden guncellenir`() = runTest(dispatcher) {
-        val vm = ProfileViewModel(diary, library, FakeMovieRepository(), null, { today }, dispatcher)
+        val vm = ProfileViewModel(diary, library, FakeMovieRepository(), FakeAccountRepository(), null, { today }, dispatcher)
         assertFalse(vm.isDemoAvailable)     // Yayın derlemesindeki durum: demo deposu yok
         backgroundScope.launch(dispatcher) { vm.uiState.collect {} }
         assertEquals(0, (vm.uiState.value as ProfileUiState.Success).stats.totalWatches)

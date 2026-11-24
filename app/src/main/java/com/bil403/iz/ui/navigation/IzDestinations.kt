@@ -24,6 +24,9 @@ import kotlin.reflect.KClass
 /** entryId = 0: yeni kayıt. Doluysa var olan kaydın düzenlenmesi. */
 @Serializable data class DiaryEditorRoute(val movieId: Int, val entryId: Long = 0)
 
+/** Misafirin kendi hesabını açması. */
+@Serializable data object UpgradeAccountRoute
+
 /** Göz at: seçenek listesi (hangi tür, hangi yıl). kind = BrowseKind adı. */
 @Serializable data class BrowsePickerRoute(val kind: String)
 

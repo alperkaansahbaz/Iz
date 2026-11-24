@@ -10,11 +10,14 @@ import com.bil403.iz.data.local.dao.DiaryDao
 import com.bil403.iz.data.local.dao.LibraryDao
 import com.bil403.iz.data.local.dao.MovieDao
 import com.bil403.iz.data.local.dao.SearchHistoryDao
+import com.bil403.iz.data.local.dao.UserDao
 import com.bil403.iz.data.local.entity.DiaryEntryEntity
 import com.bil403.iz.data.local.entity.FeedEntryEntity
 import com.bil403.iz.data.local.entity.GenreEntity
 import com.bil403.iz.data.local.entity.MovieEntity
 import com.bil403.iz.data.local.entity.RecentSearchEntity
+import com.bil403.iz.data.local.entity.SessionEntity
+import com.bil403.iz.data.local.entity.UserEntity
 import com.bil403.iz.data.local.entity.UserMovieStateEntity
 
 /** Veritabanının tek örneği (Hafta 4: Singleton Database). Şema app/schemas altına yazılır. */
@@ -26,8 +29,10 @@ import com.bil403.iz.data.local.entity.UserMovieStateEntity
         UserMovieStateEntity::class,
         DiaryEntryEntity::class,
         RecentSearchEntity::class,
+        UserEntity::class,
+        SessionEntity::class,
     ],
-    version = 4,
+    version = 5,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)
@@ -38,6 +43,7 @@ abstract class IzDatabase : RoomDatabase() {
     abstract fun diaryDao(): DiaryDao
     abstract fun demoDao(): DemoDao
     abstract fun searchHistoryDao(): SearchHistoryDao
+    abstract fun userDao(): UserDao
 
     companion object {
         @Volatile
@@ -51,7 +57,7 @@ abstract class IzDatabase : RoomDatabase() {
                     IzDatabase::class.java,
                     "iz.db",
                 )
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
                     .build()
                     .also { instance = it }
             }

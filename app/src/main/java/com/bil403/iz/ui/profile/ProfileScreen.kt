@@ -1,5 +1,6 @@
 package com.bil403.iz.ui.profile
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -9,10 +10,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -31,6 +34,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -43,6 +47,7 @@ import com.bil403.iz.R
 import com.bil403.iz.domain.model.MonthCount
 import com.bil403.iz.domain.model.Movie
 import com.bil403.iz.domain.model.Stats
+import com.bil403.iz.domain.model.User
 import com.bil403.iz.ui.common.LoadingView
 import com.bil403.iz.ui.components.Bar
 import com.bil403.iz.ui.components.BarChart
@@ -61,6 +66,7 @@ private val MonthFormat: DateTimeFormatter = DateTimeFormatter.ofPattern("LLLL y
 @Composable
 fun ProfileScreen(
     onMovieClick: (Int) -> Unit,
+    onUpgradeClick: () -> Unit,
     viewModel: ProfileViewModel = viewModel(factory = ProfileViewModel.Factory),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -70,6 +76,8 @@ fun ProfileScreen(
         is ProfileUiState.Success -> ProfileContent(
             state = current,
             onMovieClick = onMovieClick,
+            onUpgradeClick = onUpgradeClick,
+            onLogoutClick = viewModel::logout,
             onTitleLongClick = { showDemoMenu = viewModel.isDemoAvailable },
         )
     }
@@ -100,6 +108,8 @@ private fun DemoMenu(onLoad: () -> Unit, onClear: () -> Unit, onDismiss: () -> U
 fun ProfileContent(
     state: ProfileUiState.Success,
     onMovieClick: (Int) -> Unit,
+    onUpgradeClick: () -> Unit = {},
+    onLogoutClick: () -> Unit = {},
     onTitleLongClick: () -> Unit = {},
 ) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
@@ -111,12 +121,13 @@ fun ProfileContent(
     )
 
     Column(Modifier.fillMaxSize()) {
-        Text(
-            text = stringResource(R.string.profile_title),
-            style = MaterialTheme.typography.headlineMedium,
-            modifier = Modifier
-                .padding(start = 16.dp, top = 20.dp, bottom = 8.dp)
-                .pointerInput(Unit) { detectTapGestures(onLongPress = { currentOnLongClick() }) },
+        AccountHeader(
+            user = state.user,
+            onUpgradeClick = onUpgradeClick,
+            onLogoutClick = onLogoutClick,
+            modifier = Modifier.pointerInput(Unit) {
+                detectTapGestures(onLongPress = { currentOnLongClick() })
+            },
         )
         PrimaryTabRow(selectedTabIndex = tab, containerColor = MaterialTheme.colorScheme.background) {
             tabs.forEachIndexed { index, label ->
@@ -132,6 +143,58 @@ fun ProfileContent(
             0 -> StatsTab(state.stats)
             1 -> PosterGrid(state.liked, stringResource(R.string.profile_liked_empty), onMovieClick)
             else -> PosterGrid(state.watchlist, stringResource(R.string.profile_watchlist_empty), onMovieClick)
+        }
+    }
+}
+
+/** Adın baş harfi, kullanıcı adı ve hesap düğmesi. Misafire "Hesap oluştur" teklif edilir. */
+@Composable
+private fun AccountHeader(
+    user: User,
+    onUpgradeClick: () -> Unit,
+    onLogoutClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(start = 16.dp, end = 8.dp, top = 16.dp, bottom = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(52.dp)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.primary),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = user.displayName.take(1).uppercase(Turkish),
+                style = MaterialTheme.typography.headlineSmall,
+                color = MaterialTheme.colorScheme.onPrimary,
+            )
+        }
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = user.displayName,
+                style = MaterialTheme.typography.titleLarge,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = user.username?.let { "@$it" } ?: stringResource(R.string.profile_guest_note),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        Column(horizontalAlignment = Alignment.End) {
+            if (user.isGuest) {
+                TextButton(onClick = onUpgradeClick) { Text(stringResource(R.string.profile_upgrade)) }
+            }
+            TextButton(onClick = onLogoutClick) { Text(stringResource(R.string.profile_logout)) }
         }
     }
 }
@@ -269,5 +332,5 @@ private fun ProfilePreview() {
         monthly = List(12) { MonthCount(YearMonth.of(2026, it + 1), it % 4) },
         topGenre = "Dram",
     )
-    IzTheme { Surface { ProfileContent(ProfileUiState.Success(stats, emptyList(), emptyList()), {}) } }
+    IzTheme { Surface { ProfileContent(ProfileUiState.Success(User(1, "ornek", "Örnek", false), stats, emptyList(), emptyList()), {}) } }
 }

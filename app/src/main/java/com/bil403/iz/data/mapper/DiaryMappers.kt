@@ -12,12 +12,13 @@ fun DiaryEntryWithMovie.toDomain(): DiaryEntry = DiaryEntry(
     ratingHalf = entry.ratingHalf,
     review = entry.review,
     isRewatch = entry.isRewatch,
-    isLiked = state?.isLiked ?: false,
+    isLiked = isLiked,
 )
 
 /** Geçersiz puan ve boş inceleme diske yazılmaz, null olur. */
-fun DiaryDraft.toEntity(createdAt: Long): DiaryEntryEntity = DiaryEntryEntity(
+fun DiaryDraft.toEntity(userId: Long, createdAt: Long): DiaryEntryEntity = DiaryEntryEntity(
     id = id,
+    userId = userId,
     movieId = movieId,
     watchedOn = watchedOn,
     ratingHalf = ratingHalf?.takeIf { it in 1..10 },

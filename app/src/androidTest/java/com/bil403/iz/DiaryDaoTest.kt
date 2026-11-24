@@ -6,16 +6,22 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.bil403.iz.data.local.IzDatabase
 import com.bil403.iz.data.local.entity.DiaryEntryEntity
 import com.bil403.iz.data.local.entity.MovieEntity
+import com.bil403.iz.data.local.entity.UserEntity
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.time.LocalDate
+
+private const val ALI = 1L
+private const val AYSE = 2L
 
 /** Gerçek SQLite üzerinde, bellekte kurulan geçici veritabanı: uygulamanın verisine dokunmaz. */
 @RunWith(AndroidJUnit4::class)
@@ -24,8 +30,13 @@ class DiaryDaoTest {
     private lateinit var db: IzDatabase
     private val movie = MovieEntity(1, "Film", "", "", null, null, null, 7.0, emptyList())
 
-    private fun entry(rating: Int? = 8) = DiaryEntryEntity(
-        movieId = 1, watchedOn = LocalDate.of(2026, 11, 24), ratingHalf = rating,
+    private fun user(id: Long, username: String?) = UserEntity(
+        id = id, username = username, displayName = "Ad", passwordHash = username?.let { "x" },
+        isGuest = username == null, createdAt = 1,
+    )
+
+    private fun entry(userId: Long = ALI) = DiaryEntryEntity(
+        userId = userId, movieId = 1, watchedOn = LocalDate.of(2026, 11, 24), ratingHalf = 8,
         review = null, isRewatch = false, createdAt = 1,
     )
 
@@ -34,6 +45,9 @@ class DiaryDaoTest {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         db = Room.inMemoryDatabaseBuilder(context, IzDatabase::class.java).build()
         db.movieDao().upsertMovies(listOf(movie))
+        db.userDao().insert(user(ALI, "ali"))
+        db.userDao().insert(user(AYSE, "ayse"))
+        Unit
     }
 
     @After
@@ -41,12 +55,12 @@ class DiaryDaoTest {
 
     @Test
     fun gunlugeEklenenFilmIzlemeListesindenDuserAmaBegeniKalir() = runBlocking {
-        db.libraryDao().toggleWatchlist(1, now = 1)
-        db.libraryDao().toggleLiked(1, now = 1)
+        db.libraryDao().toggleWatchlist(ALI, 1, now = 1)
+        db.libraryDao().toggleLiked(ALI, 1, now = 1)
 
         db.diaryDao().addEntry(entry())
 
-        val state = db.libraryDao().find(1)!!
+        val state = db.libraryDao().find(ALI, 1)!!
         assertFalse(state.inWatchlist)
         assertTrue(state.isLiked)
     }
@@ -55,7 +69,7 @@ class DiaryDaoTest {
     fun ayniFilmIkiKezKaydedilebilir() = runBlocking {
         db.diaryDao().addEntry(entry())
         db.diaryDao().addEntry(entry())
-        assertEquals(2, db.diaryDao().observeWatchCount(1).first())
+        assertEquals(2, db.diaryDao().observeWatchCount(ALI, 1).first())
     }
 
     /** REPLACE kullansaydık CASCADE yüzünden bu test düşerdi. */
@@ -63,7 +77,7 @@ class DiaryDaoTest {
     fun onbellekYenilenincaGunlukSilinmez() = runBlocking {
         db.diaryDao().addEntry(entry())
         db.movieDao().upsertMovies(listOf(movie.copy(title = "Yeni ad")))
-        val saved = db.diaryDao().observeAll().first().single()
+        val saved = db.diaryDao().observeAll(ALI).first().single()
         assertEquals("Yeni ad", saved.movie.title)
     }
 
@@ -71,6 +85,48 @@ class DiaryDaoTest {
     fun filmSilinirseKayitlariDaSilinir() = runBlocking {
         db.diaryDao().addEntry(entry())
         db.openHelper.writableDatabase.execSQL("DELETE FROM movies WHERE id = 1")
-        assertEquals(0, db.diaryDao().observeWatchCount(1).first())
+        assertEquals(0, db.diaryDao().observeWatchCount(ALI, 1).first())
+    }
+
+    @Test
+    fun birHesapDigerininGunlugunuGoremezVeSilemez() = runBlocking {
+        val aliEntry = db.diaryDao().addEntry(entry(ALI))
+        db.libraryDao().toggleLiked(ALI, 1, now = 1)
+        db.diaryDao().addEntry(entry(AYSE))
+
+        assertFalse(db.diaryDao().observeAll(AYSE).first().single().isLiked)     // Beğeni Ali'nin
+        assertNull(db.diaryDao().find(AYSE, aliEntry))
+        db.diaryDao().delete(AYSE, aliEntry)
+        assertNotNull(db.diaryDao().find(ALI, aliEntry))
+    }
+
+    @Test
+    fun misafirHesabaDonusunceKayitlariKalir() = runBlocking {
+        db.userDao().continueAsGuest(user(0, null))
+        val guestId = db.userDao().observeUserId().first()!!
+        db.diaryDao().addEntry(entry(guestId))
+        assertTrue(db.userDao().guestHasData())
+
+        assertTrue(db.userDao().register(user(0, "yeni"), claimGuest = true))
+
+        assertEquals(guestId, db.userDao().observeUserId().first())
+        assertEquals(1, db.diaryDao().observeAll(guestId).first().size)
+        assertNull(db.userDao().findGuest())
+        assertEquals("yeni", db.userDao().observeCurrentUser().first()?.username)
+    }
+
+    @Test
+    fun alinmisKullaniciAdiReddedilirVeOturumAcilmaz() = runBlocking {
+        assertFalse(db.userDao().register(user(0, "ali"), claimGuest = false))
+        assertNull(db.userDao().observeUserId().first())
+    }
+
+    @Test
+    fun hesapSilinirseGunluguVeOturumuDaSilinir() = runBlocking {
+        db.diaryDao().addEntry(entry(ALI))
+        db.diaryDao().addEntry(entry(AYSE))
+        db.openHelper.writableDatabase.execSQL("DELETE FROM users WHERE id = $ALI")
+        assertEquals(0, db.diaryDao().observeAll(ALI).first().size)
+        assertEquals(1, db.diaryDao().observeAll(AYSE).first().size)
     }
 }

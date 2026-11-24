@@ -10,31 +10,32 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface SearchHistoryDao {
 
-    @Query("SELECT `query` FROM recent_searches ORDER BY searched_at DESC")
-    fun observe(): Flow<List<String>>
+    @Query("SELECT `query` FROM recent_searches WHERE user_id = :userId ORDER BY searched_at DESC")
+    fun observe(userId: Long): Flow<List<String>>
 
     @Upsert
     suspend fun upsert(search: RecentSearchEntity)
 
-    /** En yeni [limit] arama dışındakileri siler: tablo sonsuza kadar büyümez. */
+    /** Kullanıcının en yeni [limit] araması dışındakileri siler: tablo sonsuza kadar büyümez. */
     @Query(
         """
-        DELETE FROM recent_searches WHERE `query` NOT IN (
-            SELECT `query` FROM recent_searches ORDER BY searched_at DESC LIMIT :limit
+        DELETE FROM recent_searches WHERE user_id = :userId AND `query` NOT IN (
+            SELECT `query` FROM recent_searches WHERE user_id = :userId
+            ORDER BY searched_at DESC LIMIT :limit
         )
         """,
     )
-    suspend fun trim(limit: Int)
+    suspend fun trim(userId: Long, limit: Int)
 
     @Transaction
     suspend fun add(search: RecentSearchEntity, limit: Int) {
         upsert(search)
-        trim(limit)
+        trim(search.userId, limit)
     }
 
-    @Query("DELETE FROM recent_searches WHERE `query` = :query")
-    suspend fun delete(query: String)
+    @Query("DELETE FROM recent_searches WHERE user_id = :userId AND `query` = :query")
+    suspend fun delete(userId: Long, query: String)
 
-    @Query("DELETE FROM recent_searches")
-    suspend fun clear()
+    @Query("DELETE FROM recent_searches WHERE user_id = :userId")
+    suspend fun clear(userId: Long)
 }

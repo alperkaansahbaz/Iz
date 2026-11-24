@@ -7,6 +7,7 @@ import com.bil403.iz.data.local.entity.UserMovieStateEntity
 import com.bil403.iz.data.mapper.toEntity
 import com.bil403.iz.data.remote.dto.MovieDto
 import com.bil403.iz.domain.repository.DemoRepository
+import com.bil403.iz.domain.repository.SessionProvider
 import com.google.gson.Gson
 import com.google.gson.annotations.SerializedName
 import kotlinx.coroutines.Dispatchers
@@ -17,9 +18,10 @@ import java.time.LocalDate
 class DemoRepositoryImpl(
     private val assets: AssetManager,
     private val demoDao: DemoDao,
+    private val session: SessionProvider,
 ) : DemoRepository {
 
-    override suspend fun load() {
+    override suspend fun load() = session.withUser { userId ->
         // Dosya okuma disk işidir: IO havuzunda yapılır, Main Thread beklemez (Hafta 3: Dispatchers).
         val seed = withContext(Dispatchers.IO) {
             assets.open(SEED_FILE).bufferedReader().use { Gson().fromJson(it, DemoSeed::class.java) }
@@ -27,10 +29,14 @@ class DemoRepositoryImpl(
         // Tarihler "kaç gün önce" olarak yazılı: sunum günü de güncel görünür.
         val today = LocalDate.now()
         demoDao.replace(
+            userId = userId,
             movies = seed.movies.mapNotNull { it.toEntity() },
-            entries = seed.entries.mapIndexed { index, entry -> entry.toEntity(today, createdAt = -(index + 1L)) },
+            entries = seed.entries.mapIndexed { index, entry ->
+                entry.toEntity(userId, today, createdAt = -(index + 1L))
+            },
             states = (seed.liked + seed.watchlist).distinct().map { movieId ->
                 UserMovieStateEntity(
+                    userId = userId,
                     movieId = movieId,
                     isLiked = movieId in seed.liked,
                     inWatchlist = movieId in seed.watchlist,
@@ -41,7 +47,7 @@ class DemoRepositoryImpl(
         )
     }
 
-    override suspend fun clear() = demoDao.clear()
+    override suspend fun clear() = session.withUser { userId -> demoDao.clear(userId) }
 
     private data class DemoSeed(
         @SerializedName("movies") val movies: List<MovieDto>,
@@ -57,7 +63,8 @@ class DemoRepositoryImpl(
         @SerializedName("review") val review: String?,
         @SerializedName("is_rewatch") val isRewatch: Boolean,
     ) {
-        fun toEntity(today: LocalDate, createdAt: Long) = DiaryEntryEntity(
+        fun toEntity(userId: Long, today: LocalDate, createdAt: Long) = DiaryEntryEntity(
+            userId = userId,
             movieId = movieId,
             watchedOn = today.minusDays(daysAgo),
             ratingHalf = ratingHalf,

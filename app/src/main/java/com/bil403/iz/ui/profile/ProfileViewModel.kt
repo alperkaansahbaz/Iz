@@ -7,6 +7,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.bil403.iz.IzApplication
 import com.bil403.iz.domain.calculateStats
+import com.bil403.iz.domain.repository.AccountRepository
 import com.bil403.iz.domain.repository.DemoRepository
 import com.bil403.iz.domain.repository.DiaryRepository
 import com.bil403.iz.domain.repository.LibraryRepository
@@ -25,6 +26,7 @@ class ProfileViewModel(
     diaryRepository: DiaryRepository,
     libraryRepository: LibraryRepository,
     movieRepository: MovieRepository,
+    private val accountRepository: AccountRepository,
     private val demoRepository: DemoRepository? = null,
     today: () -> LocalDate = LocalDate::now,
     computeDispatcher: CoroutineDispatcher = Dispatchers.Default,
@@ -41,18 +43,28 @@ class ProfileViewModel(
         viewModelScope.launch { demoRepository?.clear() }
     }
 
-    /** Dört kaynak tek duruma birleşir. Günlüğe kayıt eklenince istatistikler kendiliğinden yenilenir. */
+    fun logout() {
+        viewModelScope.launch { accountRepository.logout() }
+    }
+
+    /** Beş kaynak tek duruma birleşir. Günlüğe kayıt eklenince istatistikler kendiliğinden yenilenir. */
     val uiState: StateFlow<ProfileUiState> = combine(
+        accountRepository.currentUser,
         diaryRepository.observeEntries(),
         libraryRepository.observeLiked(),
         libraryRepository.observeWatchlist(),
         movieRepository.observeGenres(),
-    ) { entries, liked, watchlist, genres ->
-        ProfileUiState.Success(
-            stats = calculateStats(entries, genres, today()),
-            liked = liked,
-            watchlist = watchlist,
-        ) as ProfileUiState
+    ) { user, entries, liked, watchlist, genres ->
+        if (user == null) {
+            ProfileUiState.Loading      // Çıkış anı: ekran zaten giriş sayfasına dönüyor
+        } else {
+            ProfileUiState.Success(
+                user = user,
+                stats = calculateStats(entries, genres, today()),
+                liked = liked,
+                watchlist = watchlist,
+            )
+        }
     }
         // Hesap işlemci işi: Default havuzunda yapılır, Main Thread çizime kalır (Hafta 3: Dispatchers).
         .flowOn(computeDispatcher)
@@ -70,6 +82,7 @@ class ProfileViewModel(
                     diaryRepository = container.diaryRepository,
                     libraryRepository = container.libraryRepository,
                     movieRepository = container.movieRepository,
+                    accountRepository = container.accountRepository,
                     demoRepository = container.demoRepository,
                 )
             }

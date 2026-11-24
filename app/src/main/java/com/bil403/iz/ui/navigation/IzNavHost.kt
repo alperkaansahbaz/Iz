@@ -10,6 +10,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
 import com.bil403.iz.domain.model.BrowseKind
+import com.bil403.iz.ui.auth.AuthScreen
 import com.bil403.iz.ui.browse.BrowseListScreen
 import com.bil403.iz.ui.browse.BrowsePickerScreen
 import com.bil403.iz.ui.browse.titleRes
@@ -71,7 +72,13 @@ fun IzNavHost(
             )
         }
         composable<ProfileRoute> {
-            ProfileScreen(onMovieClick = { movieId -> navController.navigate(DetailRoute(movieId)) })
+            ProfileScreen(
+                onMovieClick = { movieId -> navController.navigate(DetailRoute(movieId)) },
+                onUpgradeClick = { navController.navigate(UpgradeAccountRoute) },
+            )
+        }
+        composable<UpgradeAccountRoute> {
+            AuthScreen(isUpgrade = true, onDone = { navController.popBackStack() })
         }
         composable<DetailRoute> {
             // Film kimliğini DetailViewModel'in Factory'si, SavedStateHandle.toRoute() ile okur.

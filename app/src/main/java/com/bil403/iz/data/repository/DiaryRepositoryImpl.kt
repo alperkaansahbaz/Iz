@@ -6,27 +6,40 @@ import com.bil403.iz.data.mapper.toEntity
 import com.bil403.iz.domain.model.DiaryDraft
 import com.bil403.iz.domain.model.DiaryEntry
 import com.bil403.iz.domain.repository.DiaryRepository
+import com.bil403.iz.domain.repository.SessionProvider
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
-class DiaryRepositoryImpl(private val diaryDao: DiaryDao) : DiaryRepository {
+class DiaryRepositoryImpl(
+    private val diaryDao: DiaryDao,
+    private val session: SessionProvider,
+) : DiaryRepository {
 
     override fun observeEntries(): Flow<List<DiaryEntry>> =
-        diaryDao.observeAll().map { rows -> rows.map { it.toDomain() } }
+        session.scoped(emptyList()) { userId ->
+            diaryDao.observeAll(userId).map { rows -> rows.map { it.toDomain() } }
+        }
 
-    override fun observeWatchCount(movieId: Int): Flow<Int> = diaryDao.observeWatchCount(movieId)
+    override fun observeWatchCount(movieId: Int): Flow<Int> =
+        session.scoped(0) { userId -> diaryDao.observeWatchCount(userId, movieId) }
 
-    override suspend fun findEntry(entryId: Long): DiaryEntry? = diaryDao.find(entryId)?.toDomain()
+    override suspend fun findEntry(entryId: Long): DiaryEntry? {
+        val userId = session.userId.first() ?: return null
+        return diaryDao.find(userId, entryId)?.toDomain()
+    }
 
-    override suspend fun save(draft: DiaryDraft) {
+    override suspend fun save(draft: DiaryDraft) = session.withUser { userId ->
         if (draft.id == 0L) {
-            diaryDao.addEntry(draft.toEntity(createdAt = System.currentTimeMillis()))
+            diaryDao.addEntry(draft.toEntity(userId, createdAt = System.currentTimeMillis()))
         } else {
             // Düzenlemede ilk oluşturulma anı korunur: aynı gündeki sıralama bozulmaz.
-            val existing = diaryDao.find(draft.id) ?: return
-            diaryDao.update(draft.toEntity(createdAt = existing.entry.createdAt))
+            // find kullanıcıya göre arar: başka hesabın kaydı güncellenemez.
+            diaryDao.find(userId, draft.id)?.let { existing ->
+                diaryDao.update(draft.toEntity(userId, createdAt = existing.entry.createdAt))
+            }
         }
     }
 
-    override suspend fun delete(entryId: Long) = diaryDao.delete(entryId)
+    override suspend fun delete(entryId: Long) = session.withUser { userId -> diaryDao.delete(userId, entryId) }
 }

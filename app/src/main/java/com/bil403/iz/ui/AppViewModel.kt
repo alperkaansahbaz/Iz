@@ -6,14 +6,25 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.bil403.iz.IzApplication
+import com.bil403.iz.domain.repository.AccountRepository
 import com.bil403.iz.domain.repository.NetworkMonitor
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 
-/** Tek bir ekrana değil uygulamanın tamamına ait durum: çevrimdışı mıyız? */
-class AppViewModel(networkMonitor: NetworkMonitor) : ViewModel() {
+/** Uygulama hangi kapıdan açılacak? Loading ayrı durum: giriş ekranı bir an görünüp kaybolmasın. */
+sealed interface SessionState {
+    data object Loading : SessionState
+    data object LoggedOut : SessionState
+    data class LoggedIn(val userId: Long) : SessionState
+}
+
+/** Tek bir ekrana değil uygulamanın tamamına ait durumlar. */
+class AppViewModel(
+    networkMonitor: NetworkMonitor,
+    accountRepository: AccountRepository,
+) : ViewModel() {
 
     val isOffline: StateFlow<Boolean> = networkMonitor.isOnline
         .map { online -> !online }
@@ -23,11 +34,15 @@ class AppViewModel(networkMonitor: NetworkMonitor) : ViewModel() {
             initialValue = false,
         )
 
+    val session: StateFlow<SessionState> = accountRepository.currentUser
+        .map { user -> if (user == null) SessionState.LoggedOut else SessionState.LoggedIn(user.id) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, SessionState.Loading)
+
     companion object {
         val Factory = viewModelFactory {
             initializer {
-                val app = this[APPLICATION_KEY] as IzApplication
-                AppViewModel(app.container.networkMonitor)
+                val container = (this[APPLICATION_KEY] as IzApplication).container
+                AppViewModel(container.networkMonitor, container.accountRepository)
             }
         }
     }

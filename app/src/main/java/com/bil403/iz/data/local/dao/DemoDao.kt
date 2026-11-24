@@ -26,26 +26,27 @@ interface DemoDao {
     @Insert
     suspend fun insertEntries(entries: List<DiaryEntryEntity>)
 
-    @Query("DELETE FROM diary_entries WHERE created_at < 0")
-    suspend fun deleteDemoEntries()
+    @Query("DELETE FROM diary_entries WHERE user_id = :userId AND created_at < 0")
+    suspend fun deleteDemoEntries(userId: Long)
 
-    @Query("DELETE FROM user_movie_state WHERE liked_at < 0 OR watchlisted_at < 0")
-    suspend fun deleteDemoStates()
+    @Query("DELETE FROM user_movie_state WHERE user_id = :userId AND (liked_at < 0 OR watchlisted_at < 0)")
+    suspend fun deleteDemoStates(userId: Long)
 
     @Transaction
-    suspend fun clear() {
-        deleteDemoEntries()
-        deleteDemoStates()
+    suspend fun clear(userId: Long) {
+        deleteDemoEntries(userId)
+        deleteDemoStates(userId)
     }
 
     /** Önce temizler: iki kez basılsa da kayıtlar ikilenmez. */
     @Transaction
     suspend fun replace(
+        userId: Long,
         movies: List<MovieEntity>,
         entries: List<DiaryEntryEntity>,
         states: List<UserMovieStateEntity>,
     ) {
-        clear()
+        clear(userId)
         insertMovies(movies)
         insertEntries(entries)
         insertStates(states)
