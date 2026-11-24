@@ -8,3 +8,9 @@ sealed interface RefreshResult {
     data object Success : RefreshResult
     data class Failure(val error: DataError) : RefreshResult
 }
+
+/** Veri döndüren isteklerin sonucu. Generic: her veri tipiyle kullanılabilir. */
+sealed interface DataResult<out T> {
+    data class Success<T>(val data: T) : DataResult<T>
+    data class Failure(val error: DataError) : DataResult<Nothing>
+}

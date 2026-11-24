@@ -6,9 +6,11 @@ import com.bil403.iz.data.mapper.toDomain
 import com.bil403.iz.data.mapper.toEntity
 import com.bil403.iz.data.remote.TmdbApiService
 import com.bil403.iz.data.remote.dto.MoviePageDto
+import com.bil403.iz.domain.model.DataResult
 import com.bil403.iz.domain.model.Feed
 import com.bil403.iz.domain.model.Genre
 import com.bil403.iz.domain.model.Movie
+import com.bil403.iz.domain.model.MovieDetail
 import com.bil403.iz.domain.model.RefreshResult
 import com.bil403.iz.domain.repository.MovieRepository
 import kotlinx.coroutines.CancellationException
@@ -29,6 +31,9 @@ class MovieRepositoryImpl(
     override fun observeGenres(): Flow<List<Genre>> =
         movieDao.observeGenres().map { entities -> entities.map { it.toDomain() } }
 
+    override fun observeMovie(movieId: Int): Flow<Movie?> =
+        movieDao.observeMovie(movieId).map { it?.toDomain() }
+
     override suspend fun refreshDiscover(): RefreshResult =
         try {
             // Üç istek aynı anda uçar; biri hata verirse diğerleri de iptal edilir (Structured Concurrency).
@@ -47,6 +52,19 @@ class MovieRepositoryImpl(
             throw e   // İptal bir hata değildir; yutulursa coroutine iptali bozulur.
         } catch (e: Exception) {
             RefreshResult.Failure(e.toDataError())
+        }
+
+    override suspend fun fetchDetail(movieId: Int): DataResult<MovieDetail> =
+        try {
+            val dto = api.movieDetail(movieId)
+            // Film Keşfet'te hiç görünmemiş olabilir (ör. aramadan gelindi). Önce movies'e yazılır,
+            // yoksa beğeni kaydının yabancı anahtarı işaret edecek satır bulamazdı.
+            dto.toEntity()?.let { movieDao.upsertMovies(listOf(it)) }
+            DataResult.Success(dto.toDomain())
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            DataResult.Failure(e.toDataError())
         }
 
     private fun MoviePageDto.toEntities() =

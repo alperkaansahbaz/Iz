@@ -26,6 +26,9 @@ interface MovieDao {
     )
     fun observeFeed(feed: Feed): Flow<List<MovieEntity>>
 
+    @Query("SELECT * FROM movies WHERE id = :movieId")
+    fun observeMovie(movieId: Int): Flow<MovieEntity?>
+
     @Query("SELECT * FROM genres ORDER BY name")
     fun observeGenres(): Flow<List<GenreEntity>>
 

@@ -1,8 +1,10 @@
 package com.bil403.iz.data.remote
 
 import com.bil403.iz.data.remote.dto.GenreListDto
+import com.bil403.iz.data.remote.dto.MovieDetailDto
 import com.bil403.iz.data.remote.dto.MoviePageDto
 import retrofit2.http.GET
+import retrofit2.http.Path
 import retrofit2.http.Query
 
 /**
@@ -22,6 +24,18 @@ interface TmdbApiService {
 
     @GET("genre/movie/list")
     suspend fun genres(@Query("language") language: String = LANGUAGE): GenreListDto
+
+    /**
+     * @Path adresin omurgasını değiştirir (movie/693134), @Query sonuna filtre ekler (Hafta 5).
+     * append_to_response: fragman ve oyuncular için ayrı istek atmadan tek yanıtta hepsi gelir.
+     */
+    @GET("movie/{movie_id}")
+    suspend fun movieDetail(
+        @Path("movie_id") movieId: Int,
+        @Query("language") language: String = LANGUAGE,
+        @Query("append_to_response") append: String = "videos,credits",
+        @Query("include_video_language") videoLanguages: String = "tr,en",
+    ): MovieDetailDto
 
     companion object {
         const val BASE_URL = "https://api.themoviedb.org/3/"

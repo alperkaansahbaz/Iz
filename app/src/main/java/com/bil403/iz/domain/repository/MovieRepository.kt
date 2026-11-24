@@ -1,8 +1,10 @@
 package com.bil403.iz.domain.repository
 
+import com.bil403.iz.domain.model.DataResult
 import com.bil403.iz.domain.model.Feed
 import com.bil403.iz.domain.model.Genre
 import com.bil403.iz.domain.model.Movie
+import com.bil403.iz.domain.model.MovieDetail
 import com.bil403.iz.domain.model.RefreshResult
 import kotlinx.coroutines.flow.Flow
 
@@ -13,7 +15,13 @@ import kotlinx.coroutines.flow.Flow
 interface MovieRepository {
     fun observeFeed(feed: Feed): Flow<List<Movie>>
     fun observeGenres(): Flow<List<Genre>>
+    fun observeMovie(movieId: Int): Flow<Movie?>
 
     /** Ağdan çeker, Room'a yazar. Veri döndürmez: ekran veriyi sadece Room'dan okur (SSOT). */
     suspend fun refreshDiscover(): RefreshResult
+
+    /**
+     * Temel bilgiyi Room'a yazar; süre, oyuncular ve fragman gibi önbelleğe alınmayan ekleri döndürür.
+     */
+    suspend fun fetchDetail(movieId: Int): DataResult<MovieDetail>
 }

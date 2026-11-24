@@ -3,7 +3,9 @@ package com.bil403.iz.di
 import android.content.Context
 import com.bil403.iz.data.local.IzDatabase
 import com.bil403.iz.data.remote.RetrofitClient
+import com.bil403.iz.data.repository.LibraryRepositoryImpl
 import com.bil403.iz.data.repository.MovieRepositoryImpl
+import com.bil403.iz.domain.repository.LibraryRepository
 import com.bil403.iz.domain.repository.MovieRepository
 
 /**
@@ -18,5 +20,9 @@ class AppContainer(context: Context) {
 
     val movieRepository: MovieRepository by lazy {
         MovieRepositoryImpl(api = RetrofitClient.api, movieDao = database.movieDao())
+    }
+
+    val libraryRepository: LibraryRepository by lazy {
+        LibraryRepositoryImpl(libraryDao = database.libraryDao())
     }
 }
