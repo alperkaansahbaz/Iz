@@ -5,8 +5,10 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
+import com.bil403.iz.data.local.dao.DiaryDao
 import com.bil403.iz.data.local.dao.LibraryDao
 import com.bil403.iz.data.local.dao.MovieDao
+import com.bil403.iz.data.local.entity.DiaryEntryEntity
 import com.bil403.iz.data.local.entity.FeedEntryEntity
 import com.bil403.iz.data.local.entity.GenreEntity
 import com.bil403.iz.data.local.entity.MovieEntity
@@ -19,8 +21,9 @@ import com.bil403.iz.data.local.entity.UserMovieStateEntity
         FeedEntryEntity::class,
         GenreEntity::class,
         UserMovieStateEntity::class,
+        DiaryEntryEntity::class,
     ],
-    version = 2,
+    version = 3,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)
@@ -28,6 +31,7 @@ abstract class IzDatabase : RoomDatabase() {
 
     abstract fun movieDao(): MovieDao
     abstract fun libraryDao(): LibraryDao
+    abstract fun diaryDao(): DiaryDao
 
     companion object {
         @Volatile
@@ -41,7 +45,7 @@ abstract class IzDatabase : RoomDatabase() {
                     IzDatabase::class.java,
                     "iz.db",
                 )
-                    .addMigrations(MIGRATION_1_2)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                     .build()
                     .also { instance = it }
             }

@@ -27,3 +27,25 @@ val MIGRATION_1_2 = object : Migration(1, 2) {
         db.execSQL("CREATE INDEX IF NOT EXISTS `index_user_movie_state_in_watchlist` ON `user_movie_state` (`in_watchlist`)")
     }
 }
+
+/** Sürüm 2 → 3: günlük tablosu eklendi. */
+val MIGRATION_2_3 = object : Migration(2, 3) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS `diary_entries` (
+                `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                `movie_id` INTEGER NOT NULL,
+                `watched_on` TEXT NOT NULL,
+                `rating_half` INTEGER,
+                `review` TEXT,
+                `is_rewatch` INTEGER NOT NULL,
+                `created_at` INTEGER NOT NULL,
+                FOREIGN KEY(`movie_id`) REFERENCES `movies`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE
+            )
+            """.trimIndent(),
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_diary_entries_movie_id` ON `diary_entries` (`movie_id`)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_diary_entries_watched_on` ON `diary_entries` (`watched_on`)")
+    }
+}
