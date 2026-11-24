@@ -8,12 +8,25 @@
     <string name="tab_diary">Günlük</string>
     <string name="tab_profile">Profil</string>
 
-    <!-- Adım 1 yer tutucuları: her biri kendi adımında gerçek ekranla değişecek -->
-    <string name="placeholder_discover">Trendler, popüler filmler ve tür çipleri burada olacak.</string>
+    <!-- Keşfet -->
+    <string name="discover_title">KEŞFET</string>
+    <string name="discover_trending">BU HAFTA TREND</string>
+    <string name="discover_popular">POPÜLER</string>
+    <string name="discover_stale">%1$s Kayıtlı liste gösteriliyor.</string>
+    <string name="genre_all">Tümü</string>
+
+    <!-- Ortak -->
+    <string name="action_retry">Tekrar dene</string>
+    <string name="error_no_connection">TMDB\'ye ulaşılamadı. İnternet bağlantını kontrol et.</string>
+    <string name="error_unauthorized">TMDB anahtarı eksik ya da geçersiz.</string>
+    <string name="error_not_found">Aranan kayıt bulunamadı.</string>
+    <string name="error_server">TMDB şu an yanıt veremiyor. Biraz sonra tekrar dene.</string>
+    <string name="error_unknown">Beklenmeyen bir hata oluştu.</string>
+
+    <!-- Yer tutucular: her biri kendi adımında gerçek ekranla değişecek -->
     <string name="placeholder_search">Yazdıkça film arama burada olacak.</string>
     <string name="placeholder_diary">İzleme kayıtların bilet koçanları olarak burada olacak.</string>
     <string name="placeholder_profile">İstatistiklerin, beğenilerin ve izleme listen burada olacak.</string>
     <string name="placeholder_detail">Film #%1$d için detay, fragman ve günlüğe ekle burada olacak.</string>
-    <string name="placeholder_try_detail">Örnek detay ekranını aç</string>
     <string name="placeholder_step">%1$d. ADIMDA GELİYOR</string>
 </resources>

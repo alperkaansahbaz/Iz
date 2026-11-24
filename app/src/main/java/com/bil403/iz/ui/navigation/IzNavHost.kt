@@ -9,13 +9,11 @@ import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
 import com.bil403.iz.R
 import com.bil403.iz.ui.common.PlaceholderScreen
-
-/** Örnek film: Dune: Çöl Gezegeni Bölüm İki'nin TMDB kimliği. Adım 2'de silinecek. */
-private const val SAMPLE_MOVIE_ID = 693134
+import com.bil403.iz.ui.discover.DiscoverScreen
 
 /**
  * Uygulamanın "haritası": hangi rota hangi ekranı çizer.
- * Şimdilik her sekme bir yer tutucu. Her adımda bir satır gerçek ekranla değişecek.
+ * Kalan yer tutucular kendi adımlarında gerçek ekranla değişecek.
  */
 @Composable
 fun IzNavHost(
@@ -28,13 +26,8 @@ fun IzNavHost(
         modifier = modifier,
     ) {
         composable<DiscoverRoute> {
-            PlaceholderScreen(
-                title = stringResource(R.string.tab_discover),
-                description = stringResource(R.string.placeholder_discover),
-                step = 2,
-                actionLabel = stringResource(R.string.placeholder_try_detail),
-                onAction = { navController.navigate(DetailRoute(movieId = SAMPLE_MOVIE_ID)) },
-            )
+            // Ekran NavController'ı tanımaz: "şu filme dokunuldu" der, nereye gidileceğine harita karar verir.
+            DiscoverScreen(onMovieClick = { movieId -> navController.navigate(DetailRoute(movieId)) })
         }
         composable<SearchRoute> {
             PlaceholderScreen(stringResource(R.string.tab_search), stringResource(R.string.placeholder_search), step = 4)

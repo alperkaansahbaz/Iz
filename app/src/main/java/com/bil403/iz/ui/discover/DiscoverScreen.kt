@@ -1,0 +1,200 @@
+package com.bil403.iz.ui.discover
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.bil403.iz.R
+import com.bil403.iz.domain.model.DataError
+import com.bil403.iz.domain.model.Genre
+import com.bil403.iz.domain.model.Movie
+import com.bil403.iz.ui.common.ErrorView
+import com.bil403.iz.ui.common.LoadingView
+import com.bil403.iz.ui.common.messageRes
+import com.bil403.iz.ui.components.GenreChips
+import com.bil403.iz.ui.components.PosterCard
+import com.bil403.iz.ui.theme.IzTheme
+
+private const val GRID_COLUMNS = 3
+
+/** STATEFUL kapsayıcı: ViewModel'i tanıyan tek yer. Çizim işini stateless içeriğe bırakır. */
+@Composable
+fun DiscoverScreen(
+    onMovieClick: (Int) -> Unit,
+    viewModel: DiscoverViewModel = viewModel(factory = DiscoverViewModel.Factory),
+) {
+    // Uygulama arka plana geçince dinleme durur (Hafta 3: collectAsStateWithLifecycle).
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    DiscoverContent(
+        state = state,
+        onMovieClick = onMovieClick,
+        onGenreSelected = viewModel::onGenreSelected,
+        onRetry = viewModel::refresh,
+    )
+}
+
+/** STATELESS içerik: UI = f(State). Aynı duruma her zaman aynı görüntü. */
+@Composable
+fun DiscoverContent(
+    state: DiscoverUiState,
+    onMovieClick: (Int) -> Unit,
+    onGenreSelected: (Int?) -> Unit,
+    onRetry: () -> Unit,
+) {
+    when (state) {
+        DiscoverUiState.Loading -> LoadingView()
+        is DiscoverUiState.Error -> ErrorView(state.error, onRetry)
+        is DiscoverUiState.Success -> DiscoverLists(state, onMovieClick, onGenreSelected, onRetry)
+    }
+}
+
+@Composable
+private fun DiscoverLists(
+    state: DiscoverUiState.Success,
+    onMovieClick: (Int) -> Unit,
+    onGenreSelected: (Int?) -> Unit,
+    onRetry: () -> Unit,
+) {
+    // Satırlara bölme işi her çizimde değil, liste değişince yapılır (Hafta 2: remember + anahtar).
+    val popularRows = remember(state.popular) { state.popular.chunked(GRID_COLUMNS) }
+
+    LazyColumn(
+        contentPadding = PaddingValues(vertical = 20.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        item(key = "title") {
+            Text(
+                text = stringResource(R.string.discover_title),
+                style = MaterialTheme.typography.headlineMedium,
+                modifier = Modifier.padding(horizontal = 16.dp),
+            )
+        }
+        state.refreshError?.let { error ->
+            item(key = "refresh_error") { RefreshErrorBar(error, onRetry) }
+        }
+        item(key = "genres") {
+            GenreChips(state.genres, state.selectedGenreId, onGenreSelected)
+        }
+        if (state.trending.isNotEmpty()) {
+            item(key = "trending_header") { SectionHeader(stringResource(R.string.discover_trending)) }
+            item(key = "trending") { TrendingRow(state.trending, onMovieClick) }
+        }
+        if (popularRows.isNotEmpty()) {
+            item(key = "popular_header") { SectionHeader(stringResource(R.string.discover_popular)) }
+            // key: liste değişince Compose satırları kimliğinden tanır, hepsini yeniden çizmez.
+            items(popularRows, key = { row -> row.first().id }) { row ->
+                PosterRow(row, onMovieClick)
+            }
+        }
+    }
+}
+
+@Composable
+private fun TrendingRow(movies: List<Movie>, onMovieClick: (Int) -> Unit) {
+    LazyRow(
+        contentPadding = PaddingValues(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        items(movies, key = { it.id }) { movie ->
+            PosterCard(
+                title = movie.title,
+                posterPath = movie.posterPath,
+                onClick = { onMovieClick(movie.id) },
+                modifier = Modifier.width(132.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun PosterRow(movies: List<Movie>, onMovieClick: (Int) -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        movies.forEach { movie ->
+            PosterCard(
+                title = movie.title,
+                posterPath = movie.posterPath,
+                onClick = { onMovieClick(movie.id) },
+                modifier = Modifier.weight(1f),
+            )
+        }
+        // Son satır eksikse boşlukları doldur ki afişler genişlemesin.
+        repeat(GRID_COLUMNS - movies.size) { Spacer(Modifier.weight(1f)) }
+    }
+}
+
+@Composable
+private fun SectionHeader(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(horizontal = 16.dp),
+    )
+}
+
+@Composable
+private fun RefreshErrorBar(error: DataError, onRetry: () -> Unit) {
+    Surface(
+        color = MaterialTheme.colorScheme.secondaryContainer,
+        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+        shape = MaterialTheme.shapes.small,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp),
+    ) {
+        Row(
+            modifier = Modifier.padding(start = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = stringResource(R.string.discover_stale, stringResource(error.messageRes())),
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(vertical = 8.dp),
+            )
+            TextButton(onClick = onRetry) { Text(stringResource(R.string.action_retry)) }
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun DiscoverPreview() {
+    val movies = List(5) { Movie(it, "Film $it", "", null, null, null, 7.5, listOf(1)) }
+    IzTheme {
+        Surface {
+            DiscoverContent(
+                state = DiscoverUiState.Success(movies, movies, listOf(Genre(1, "Dram")), 1, DataError.NO_CONNECTION),
+                onMovieClick = {},
+                onGenreSelected = {},
+                onRetry = {},
+            )
+        }
+    }
+}
