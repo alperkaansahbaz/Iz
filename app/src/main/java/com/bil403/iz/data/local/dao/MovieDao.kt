@@ -48,6 +48,16 @@ interface MovieDao {
     @Insert
     suspend fun insertFeedEntries(entries: List<FeedEntryEntity>)
 
+    /** Hiçbir listede, günlükte ya da kütüphanede geçmeyen filmler (ör. aramadan bakılıp geçilenler). */
+    @Query(
+        """
+        DELETE FROM movies WHERE id NOT IN (SELECT movie_id FROM feed_entries)
+            AND id NOT IN (SELECT movie_id FROM diary_entries)
+            AND id NOT IN (SELECT movie_id FROM user_movie_state)
+        """,
+    )
+    suspend fun deleteUnreferenced()
+
     /** Üç adım tek atomik işlem (ACID): yarıda kalırsa hepsi geri alınır, liste boş kalmaz. */
     @Transaction
     suspend fun replaceFeed(feed: Feed, movies: List<MovieEntity>) {

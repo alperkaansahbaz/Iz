@@ -7,19 +7,23 @@ import com.bil403.iz.data.network.ConnectivityNetworkMonitor
 import com.bil403.iz.data.remote.RetrofitClient
 import com.bil403.iz.data.repository.AccountRepositoryImpl
 import com.bil403.iz.data.repository.BrowseRepositoryImpl
+import com.bil403.iz.data.repository.CacheRepositoryImpl
 import com.bil403.iz.data.repository.DemoRepositoryImpl
 import com.bil403.iz.data.repository.DiaryRepositoryImpl
 import com.bil403.iz.data.repository.LibraryRepositoryImpl
 import com.bil403.iz.data.repository.MovieRepositoryImpl
 import com.bil403.iz.data.repository.SearchHistoryRepositoryImpl
+import com.bil403.iz.data.repository.SettingsRepositoryImpl
 import com.bil403.iz.domain.repository.AccountRepository
 import com.bil403.iz.domain.repository.BrowseRepository
+import com.bil403.iz.domain.repository.CacheRepository
 import com.bil403.iz.domain.repository.DemoRepository
 import com.bil403.iz.domain.repository.DiaryRepository
 import com.bil403.iz.domain.repository.LibraryRepository
 import com.bil403.iz.domain.repository.MovieRepository
 import com.bil403.iz.domain.repository.NetworkMonitor
 import com.bil403.iz.domain.repository.SearchHistoryRepository
+import com.bil403.iz.domain.repository.SettingsRepository
 
 /**
  * Elle bağımlılık enjeksiyonu (Hafta 3: "Bağımlılıkların Yönetimi ve Enjeksiyon Temeli").
@@ -55,6 +59,10 @@ class AppContainer(context: Context) {
     val searchHistoryRepository: SearchHistoryRepository by lazy {
         SearchHistoryRepositoryImpl(dao = database.searchHistoryDao(), session = accounts)
     }
+
+    val settingsRepository: SettingsRepository by lazy { SettingsRepositoryImpl(context) }
+
+    val cacheRepository: CacheRepository by lazy { CacheRepositoryImpl(context, database.movieDao()) }
 
     /** Yayın derlemesinde null: demo menüsü hiç görünmez. */
     val demoRepository: DemoRepository? by lazy {

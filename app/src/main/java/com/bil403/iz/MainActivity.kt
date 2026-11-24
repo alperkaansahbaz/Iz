@@ -2,19 +2,31 @@ package com.bil403.iz
 
 import android.content.Context
 import android.content.res.Configuration
+import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.bil403.iz.domain.repository.ThemePreference
+import com.bil403.iz.ui.AppViewModel
 import com.bil403.iz.ui.IzApp
 import com.bil403.iz.ui.theme.IzTheme
 import java.util.Locale
 
 /**
  * Uygulamanın tek Activity'si. Bütün ekranlar Compose ile, bu Activity'nin içinde çizilir.
- * Burada hiç iş mantığı yok: sadece temayı kurar ve kök Composable'ı başlatır.
+ * Burada iş mantığı yok: temayı kurar ve kök Composable'ı başlatır.
  */
 class MainActivity : ComponentActivity() {
+
+    /** Kotlin mülk delegasyonu: ViewModel ekran dönmesinde yeniden yaratılmaz (Hafta 3: by viewModels()). */
+    private val appViewModel: AppViewModel by viewModels { AppViewModel.Factory }
 
     /**
      * Uygulama tek dilli (Türkçe). Telefon İngilizce olsa bile takvim gibi hazır
@@ -32,8 +44,20 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()      // İçerik durum çubuğunun ve gezinme çubuğunun altına kadar uzansın
         setContent {
-            IzTheme {
-                IzApp()
+            val theme by appViewModel.theme.collectAsStateWithLifecycle()
+            val isDark = when (theme) {
+                ThemePreference.LIGHT -> false
+                ThemePreference.DARK -> true
+                ThemePreference.SYSTEM, null -> isSystemInDarkTheme()
+            }
+            // Saat ve pil simgeleri de uygulamanın temasına uysun: telefon açık, uygulama bordo iken
+            // koyu simgeler bordo zeminde görünmezdi.
+            LaunchedEffect(isDark) {
+                val style = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { isDark }
+                enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
+            }
+            if (theme != null) {
+                IzTheme(darkTheme = isDark) { IzApp(appViewModel) }
             }
         }
     }

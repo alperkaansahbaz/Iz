@@ -84,6 +84,9 @@ dependencies {
     // --- Coroutines (Hafta 3) ---
     implementation(libs.kotlinx.coroutines.android)
 
+    // --- Tercihler (tema) ---
+    implementation(libs.androidx.datastore.preferences)
+
     // --- Room (Hafta 4) ---
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)

@@ -20,6 +20,7 @@ import com.bil403.iz.ui.diary.DiaryScreen
 import com.bil403.iz.ui.discover.DiscoverScreen
 import com.bil403.iz.ui.profile.ProfileScreen
 import com.bil403.iz.ui.search.SearchScreen
+import com.bil403.iz.ui.settings.SettingsScreen
 
 /**
  * Uygulamanın "haritası": hangi rota hangi ekranı çizer.
@@ -74,6 +75,13 @@ fun IzNavHost(
         composable<ProfileRoute> {
             ProfileScreen(
                 onMovieClick = { movieId -> navController.navigate(DetailRoute(movieId)) },
+                onUpgradeClick = { navController.navigate(UpgradeAccountRoute) },
+                onSettingsClick = { navController.navigate(SettingsRoute) },
+            )
+        }
+        composable<SettingsRoute> {
+            SettingsScreen(
+                onBack = { navController.popBackStack() },
                 onUpgradeClick = { navController.navigate(UpgradeAccountRoute) },
             )
         }

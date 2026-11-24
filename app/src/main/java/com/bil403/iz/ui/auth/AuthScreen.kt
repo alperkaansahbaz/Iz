@@ -16,14 +16,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -45,11 +42,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -59,6 +52,8 @@ import com.bil403.iz.R
 import com.bil403.iz.domain.AccountForm
 import com.bil403.iz.domain.FieldError
 import com.bil403.iz.domain.model.AccountResult
+import com.bil403.iz.ui.components.FormField
+import com.bil403.iz.ui.components.PasswordField
 import com.bil403.iz.ui.components.TicketShape
 import com.bil403.iz.ui.theme.IzTheme
 
@@ -285,64 +280,6 @@ private fun ClaimGuestRow(checked: Boolean, onChange: (Boolean) -> Unit) {
         Checkbox(checked = checked, onCheckedChange = null)
         Text(stringResource(R.string.auth_claim_guest), style = MaterialTheme.typography.bodyMedium)
     }
-}
-
-@Composable
-private fun FormField(
-    value: String,
-    onValueChange: (String) -> Unit,
-    label: String,
-    error: String?,
-    capitalization: KeyboardCapitalization = KeyboardCapitalization.None,
-) {
-    OutlinedTextField(
-        value = value,
-        onValueChange = onValueChange,
-        modifier = Modifier.fillMaxWidth(),
-        label = { Text(label) },
-        isError = error != null,
-        supportingText = error?.let { { Text(it) } },
-        singleLine = true,
-        shape = MaterialTheme.shapes.small,
-        keyboardOptions = KeyboardOptions(
-            capitalization = capitalization,
-            autoCorrectEnabled = false,
-            imeAction = ImeAction.Next,
-        ),
-    )
-}
-
-@Composable
-private fun PasswordField(
-    value: String,
-    onValueChange: (String) -> Unit,
-    label: String,
-    error: String?,
-    isLast: Boolean,
-    onDone: () -> Unit,
-) {
-    var visible by remember { mutableStateOf(false) }
-    OutlinedTextField(
-        value = value,
-        onValueChange = onValueChange,
-        modifier = Modifier.fillMaxWidth(),
-        label = { Text(label) },
-        isError = error != null,
-        supportingText = error?.let { { Text(it) } },
-        trailingIcon = {
-            TextButton(onClick = { visible = !visible }) {
-                Text(stringResource(if (visible) R.string.auth_hide else R.string.auth_show))
-            }
-        },
-        visualTransformation = if (visible) VisualTransformation.None else PasswordVisualTransformation(),
-        singleLine = true,
-        shape = MaterialTheme.shapes.small,
-        keyboardOptions = KeyboardOptions(
-            keyboardType = KeyboardType.Password,
-            imeAction = if (isLast) ImeAction.Done else ImeAction.Next,
-        ),
-        keyboardActions = KeyboardActions(onDone = { onDone() }),
-    )
 }
 
 private fun AccountResult.messageRes(): Int = when (this) {

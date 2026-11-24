@@ -12,7 +12,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -26,7 +25,7 @@ import com.bil403.iz.ui.navigation.navigateToTab
 
 /** Kök: oturum durumuna göre giriş ekranı ya da uygulamanın kendisi (UI = f(State)). */
 @Composable
-fun IzApp(appViewModel: AppViewModel = viewModel(factory = AppViewModel.Factory)) {
+fun IzApp(appViewModel: AppViewModel) {
     val session by appViewModel.session.collectAsStateWithLifecycle()
     val isOffline by appViewModel.isOffline.collectAsStateWithLifecycle()
 

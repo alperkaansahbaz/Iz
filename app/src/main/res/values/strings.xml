@@ -134,6 +134,37 @@
     <string name="demo_load">Yükle</string>
     <string name="demo_clear">Temizle</string>
     <string name="offline_banner">Çevrimdışısın. Kayıtlı bilgiler gösteriliyor.</string>
-    <string name="about_title">Hakkında</string>
+
+    <!-- Ayarlar -->
+    <string name="settings_title">Ayarlar</string>
+    <string name="settings_appearance">GÖRÜNÜM</string>
+    <string name="settings_account">HESAP</string>
+    <string name="settings_data">VERİ</string>
+    <string name="theme_system">Sistem</string>
+    <string name="theme_light">Açık</string>
+    <string name="theme_dark">Bordo</string>
+    <string name="settings_upgrade_detail">Kayıtların yeni hesabına geçer</string>
+    <string name="settings_edit_name">Adını değiştir</string>
+    <string name="settings_change_password">Şifre değiştir</string>
+    <string name="settings_current_password">Mevcut şifre</string>
+    <string name="settings_new_password">Yeni şifre</string>
+    <string name="settings_new_password_repeat">Yeni şifre (tekrar)</string>
+    <string name="settings_wrong_password">Şifre yanlış.</string>
+    <string name="settings_delete_account">Hesabı sil</string>
+    <string name="settings_delete_guest">Misafir kayıtlarını sil</string>
+    <string name="settings_delete_body">Günlüğün, beğenilerin, izleme listen ve aramaların kalıcı olarak silinir. Bu işlem geri alınamaz.</string>
+    <string name="settings_delete_confirm">Kalıcı olarak sil</string>
+    <string name="settings_clear_cache">Önbelleği temizle</string>
+    <string name="settings_cache_detail">%1$s MB afiş ve görsel. Kayıtların silinmez.</string>
+    <string name="settings_clear_history">Arama geçmişini temizle</string>
+    <string name="message_name_saved">Adın güncellendi</string>
+    <string name="message_password_changed">Şifren değiştirildi</string>
+    <string name="message_cache_cleared">Önbellek temizlendi</string>
+    <string name="message_history_cleared">Arama geçmişi temizlendi</string>
+    <string name="action_save">Kaydet</string>
+    <string name="about_version">İz %1$s</string>
+    <string name="about_justwatch">Yayın platformu bilgileri: JustWatch.</string>
+    <string name="about_fonts">Yazı tipleri: Archivo, Inter, IBM Plex Mono (SIL Open Font License).</string>
+    <string name="about_title">HAKKINDA</string>
     <string name="about_tmdb">This product uses the TMDB API but is not endorsed or certified by TMDB.</string>
 </resources>

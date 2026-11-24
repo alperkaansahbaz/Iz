@@ -26,7 +26,7 @@ class ProfileViewModel(
     diaryRepository: DiaryRepository,
     libraryRepository: LibraryRepository,
     movieRepository: MovieRepository,
-    private val accountRepository: AccountRepository,
+    accountRepository: AccountRepository,
     private val demoRepository: DemoRepository? = null,
     today: () -> LocalDate = LocalDate::now,
     computeDispatcher: CoroutineDispatcher = Dispatchers.Default,
@@ -41,10 +41,6 @@ class ProfileViewModel(
 
     fun clearDemo() {
         viewModelScope.launch { demoRepository?.clear() }
-    }
-
-    fun logout() {
-        viewModelScope.launch { accountRepository.logout() }
     }
 
     /** Beş kaynak tek duruma birleşir. Günlüğe kayıt eklenince istatistikler kendiliğinden yenilenir. */

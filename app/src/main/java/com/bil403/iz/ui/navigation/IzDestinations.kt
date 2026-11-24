@@ -24,6 +24,8 @@ import kotlin.reflect.KClass
 /** entryId = 0: yeni kayıt. Doluysa var olan kaydın düzenlenmesi. */
 @Serializable data class DiaryEditorRoute(val movieId: Int, val entryId: Long = 0)
 
+@Serializable data object SettingsRoute
+
 /** Misafirin kendi hesabını açması. */
 @Serializable data object UpgradeAccountRoute
 

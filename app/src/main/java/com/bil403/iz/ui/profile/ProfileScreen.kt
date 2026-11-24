@@ -19,6 +19,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Surface
@@ -36,6 +38,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -67,6 +70,7 @@ private val MonthFormat: DateTimeFormatter = DateTimeFormatter.ofPattern("LLLL y
 fun ProfileScreen(
     onMovieClick: (Int) -> Unit,
     onUpgradeClick: () -> Unit,
+    onSettingsClick: () -> Unit,
     viewModel: ProfileViewModel = viewModel(factory = ProfileViewModel.Factory),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -77,7 +81,7 @@ fun ProfileScreen(
             state = current,
             onMovieClick = onMovieClick,
             onUpgradeClick = onUpgradeClick,
-            onLogoutClick = viewModel::logout,
+            onSettingsClick = onSettingsClick,
             onTitleLongClick = { showDemoMenu = viewModel.isDemoAvailable },
         )
     }
@@ -109,7 +113,7 @@ fun ProfileContent(
     state: ProfileUiState.Success,
     onMovieClick: (Int) -> Unit,
     onUpgradeClick: () -> Unit = {},
-    onLogoutClick: () -> Unit = {},
+    onSettingsClick: () -> Unit = {},
     onTitleLongClick: () -> Unit = {},
 ) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
@@ -124,7 +128,7 @@ fun ProfileContent(
         AccountHeader(
             user = state.user,
             onUpgradeClick = onUpgradeClick,
-            onLogoutClick = onLogoutClick,
+            onSettingsClick = onSettingsClick,
             modifier = Modifier.pointerInput(Unit) {
                 detectTapGestures(onLongPress = { currentOnLongClick() })
             },
@@ -147,12 +151,12 @@ fun ProfileContent(
     }
 }
 
-/** Adın baş harfi, kullanıcı adı ve hesap düğmesi. Misafire "Hesap oluştur" teklif edilir. */
+/** Adın baş harfi, kullanıcı adı ve Ayarlar. Misafire "Hesap oluştur" teklif edilir. */
 @Composable
 private fun AccountHeader(
     user: User,
     onUpgradeClick: () -> Unit,
-    onLogoutClick: () -> Unit,
+    onSettingsClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Row(
@@ -190,11 +194,11 @@ private fun AccountHeader(
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        Column(horizontalAlignment = Alignment.End) {
-            if (user.isGuest) {
-                TextButton(onClick = onUpgradeClick) { Text(stringResource(R.string.profile_upgrade)) }
-            }
-            TextButton(onClick = onLogoutClick) { Text(stringResource(R.string.profile_logout)) }
+        if (user.isGuest) {
+            TextButton(onClick = onUpgradeClick) { Text(stringResource(R.string.profile_upgrade)) }
+        }
+        IconButton(onClick = onSettingsClick) {
+            Icon(painterResource(R.drawable.ic_settings), stringResource(R.string.settings_title))
         }
     }
 }
@@ -235,7 +239,6 @@ private fun StatsTab(stats: Stats) {
             }
             BarChart(stringResource(R.string.stats_months), monthBars(stats.monthly))
         }
-        About()
     }
 }
 
@@ -302,24 +305,6 @@ private fun PosterGrid(movies: List<Movie>, emptyText: String, onMovieClick: (In
         items(movies, key = { it.id }) { movie ->
             PosterCard(movie.title, movie.posterPath, onClick = { onMovieClick(movie.id) })
         }
-    }
-}
-
-/** TMDB'nin kullanım şartı: kaynak belirtmek zorunlu. */
-@Composable
-private fun About() {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(top = 12.dp, bottom = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        Text(stringResource(R.string.about_title), style = MaterialTheme.typography.titleSmall)
-        Text(
-            text = stringResource(R.string.about_tmdb),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
     }
 }
 

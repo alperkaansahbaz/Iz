@@ -8,6 +8,8 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.bil403.iz.IzApplication
 import com.bil403.iz.domain.repository.AccountRepository
 import com.bil403.iz.domain.repository.NetworkMonitor
+import com.bil403.iz.domain.repository.SettingsRepository
+import com.bil403.iz.domain.repository.ThemePreference
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
@@ -24,6 +26,7 @@ sealed interface SessionState {
 class AppViewModel(
     networkMonitor: NetworkMonitor,
     accountRepository: AccountRepository,
+    settingsRepository: SettingsRepository,
 ) : ViewModel() {
 
     val isOffline: StateFlow<Boolean> = networkMonitor.isOnline
@@ -38,11 +41,19 @@ class AppViewModel(
         .map { user -> if (user == null) SessionState.LoggedOut else SessionState.LoggedIn(user.id) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, SessionState.Loading)
 
+    /** null = tercih henüz diskten okunmadı. O an ekran çizilmez ki yanlış tema bir an görünmesin. */
+    val theme: StateFlow<ThemePreference?> = settingsRepository.theme
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
     companion object {
         val Factory = viewModelFactory {
             initializer {
                 val container = (this[APPLICATION_KEY] as IzApplication).container
-                AppViewModel(container.networkMonitor, container.accountRepository)
+                AppViewModel(
+                    networkMonitor = container.networkMonitor,
+                    accountRepository = container.accountRepository,
+                    settingsRepository = container.settingsRepository,
+                )
             }
         }
     }

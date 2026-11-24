@@ -27,8 +27,16 @@ fun normalizeUsername(raw: String): String = raw.trim().lowercase(Locale.ROOT)
 
 /** Kayıt kuralları: saf fonksiyon, bütün hatalar bir seferde döner (Hafta 3: Business Logic). */
 fun validateRegistration(form: AccountForm): Set<FieldError> = buildSet {
-    if (form.displayName.trim().length !in 1..MAX_NAME_LENGTH) add(FieldError.NAME_INVALID)
+    addAll(validateName(form.displayName))
     if (!UsernamePattern.matches(normalizeUsername(form.username))) add(FieldError.USERNAME_INVALID)
-    if (form.password.length !in MIN_PASSWORD_LENGTH..MAX_PASSWORD_LENGTH) add(FieldError.PASSWORD_SHORT)
-    if (form.password != form.passwordRepeat) add(FieldError.PASSWORD_MISMATCH)
+    addAll(validateNewPassword(form.password, form.passwordRepeat))
+}
+
+fun validateName(name: String): Set<FieldError> =
+    if (name.trim().length in 1..MAX_NAME_LENGTH) emptySet() else setOf(FieldError.NAME_INVALID)
+
+/** Kayıtta ve şifre değiştirmede aynı kural: iki yerde ayrı yazılıp zamanla ayrışmasın. */
+fun validateNewPassword(password: String, repeat: String): Set<FieldError> = buildSet {
+    if (password.length !in MIN_PASSWORD_LENGTH..MAX_PASSWORD_LENGTH) add(FieldError.PASSWORD_SHORT)
+    if (password != repeat) add(FieldError.PASSWORD_MISMATCH)
 }

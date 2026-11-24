@@ -21,4 +21,12 @@ interface AccountRepository {
     suspend fun login(username: String, password: String): AccountResult
     suspend fun continueAsGuest()
     suspend fun logout()
+
+    suspend fun updateName(name: String)
+
+    /** Mevcut şifre yanlışsa INVALID_CREDENTIALS. */
+    suspend fun changePassword(current: String, new: String): AccountResult
+
+    /** Hesabı ve ona ait her şeyi siler. Misafirde şifre sorulmaz. */
+    suspend fun deleteAccount(password: String): AccountResult
 }

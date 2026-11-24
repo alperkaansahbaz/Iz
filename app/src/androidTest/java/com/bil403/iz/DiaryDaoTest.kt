@@ -122,6 +122,17 @@ class DiaryDaoTest {
     }
 
     @Test
+    fun onbellekTemizligiKullanilanFilmeDokunmaz() = runBlocking {
+        db.movieDao().upsertMovies(listOf(movie.copy(id = 2), movie.copy(id = 3)))
+        db.diaryDao().addEntry(entry(ALI))                       // 1: günlükte
+        db.libraryDao().toggleLiked(AYSE, 2, now = 1)            // 2: beğenide
+        db.movieDao().deleteUnreferenced()                       // 3: hiçbir yerde
+        assertNotNull(db.movieDao().observeMovie(1).first())
+        assertNotNull(db.movieDao().observeMovie(2).first())
+        assertNull(db.movieDao().observeMovie(3).first())
+    }
+
+    @Test
     fun hesapSilinirseGunluguVeOturumuDaSilinir() = runBlocking {
         db.diaryDao().addEntry(entry(ALI))
         db.diaryDao().addEntry(entry(AYSE))

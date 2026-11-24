@@ -8,6 +8,7 @@ import com.bil403.iz.domain.normalizeUsername
 import com.bil403.iz.domain.validateRegistration
 import com.bil403.iz.fake.FakeAccountRepository
 import com.bil403.iz.fake.FakeNetworkMonitor
+import com.bil403.iz.fake.FakeSettingsRepository
 import com.bil403.iz.ui.auth.AuthMode
 import com.bil403.iz.ui.auth.AuthViewModel
 import kotlinx.coroutines.Dispatchers
@@ -154,7 +155,7 @@ class AccountTest {
 
     @Test
     fun `oturum durumu hesabi izler`() = runTest(dispatcher) {
-        val vm = AppViewModel(FakeNetworkMonitor(), accounts)
+        val vm = AppViewModel(FakeNetworkMonitor(), accounts, FakeSettingsRepository())
         assertEquals(SessionState.LoggedOut, vm.session.value)
         accounts.continueAsGuest()
         assertEquals(SessionState.LoggedIn(9), vm.session.value)

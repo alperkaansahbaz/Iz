@@ -37,6 +37,19 @@ interface UserDao {
     )
     suspend fun guestHasData(): Boolean
 
+    @Query("SELECT u.* FROM users AS u INNER JOIN app_session AS s ON s.user_id = u.id")
+    suspend fun findCurrentUser(): UserEntity?
+
+    @Query("UPDATE users SET display_name = :name WHERE id = :userId")
+    suspend fun updateName(userId: Long, name: String)
+
+    @Query("UPDATE users SET password_hash = :hash WHERE id = :userId")
+    suspend fun updatePassword(userId: Long, hash: String)
+
+    /** Günlük, beğeniler, aramalar ve oturum CASCADE ile birlikte silinir. */
+    @Query("DELETE FROM users WHERE id = :userId")
+    suspend fun delete(userId: Long)
+
     @Insert
     suspend fun insert(user: UserEntity): Long
 

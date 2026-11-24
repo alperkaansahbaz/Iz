@@ -62,6 +62,31 @@ class AccountRepositoryImpl(
 
     override suspend fun logout() = userDao.clearSession()
 
+    override suspend fun updateName(name: String) {
+        val user = userDao.findCurrentUser() ?: return
+        userDao.updateName(user.id, name.trim())
+    }
+
+    override suspend fun changePassword(current: String, new: String): AccountResult {
+        val user = userDao.findCurrentUser() ?: return AccountResult.INVALID_CREDENTIALS
+        if (!isPasswordCorrect(user, current)) return AccountResult.INVALID_CREDENTIALS
+        userDao.updatePassword(user.id, onCpu { hasher.hash(new) })
+        return AccountResult.SUCCESS
+    }
+
+    override suspend fun deleteAccount(password: String): AccountResult {
+        val user = userDao.findCurrentUser() ?: return AccountResult.INVALID_CREDENTIALS
+        // Açık bırakılmış telefonu eline alan biri hesabı silemesin diye şifre yeniden sorulur.
+        if (!user.isGuest && !isPasswordCorrect(user, password)) return AccountResult.INVALID_CREDENTIALS
+        userDao.delete(user.id)
+        return AccountResult.SUCCESS
+    }
+
+    private suspend fun isPasswordCorrect(user: UserEntity, password: String): Boolean {
+        val hash = user.passwordHash ?: return false
+        return onCpu { hasher.verify(password, hash) }
+    }
+
     /** Özet hesabı bilerek ağır: Default havuzunda yapılır, ekran donmaz (Hafta 3: Dispatchers). */
     private suspend fun <T> onCpu(block: () -> T): T = withContext(Dispatchers.Default) { block() }
 }
