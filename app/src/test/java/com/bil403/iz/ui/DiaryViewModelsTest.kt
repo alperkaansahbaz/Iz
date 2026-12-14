@@ -10,7 +10,7 @@ import com.bil403.iz.ui.components.formatStars
 import com.bil403.iz.ui.diary.DiaryEditorViewModel
 import com.bil403.iz.ui.diary.DiaryUiState
 import com.bil403.iz.ui.diary.DiaryViewModel
-import com.bil403.iz.ui.diary.EditorResult
+import com.bil403.iz.ui.diary.EditorEvent
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
@@ -90,7 +90,7 @@ class DiaryViewModelsTest {
         vm.save("  İyiydi ")
         assertEquals(1, diary.saved.size)
         assertEquals(9, diary.saved.single().ratingHalf)
-        assertTrue(vm.uiState.value.finished is EditorResult.Added)
+        assertEquals(9, vm.uiState.value.stamped?.ratingHalf)
     }
 
     @Test
@@ -99,9 +99,36 @@ class DiaryViewModelsTest {
         val vm = editor(entryId = 7)
         assertEquals("Güzel", vm.uiState.value.initialReview)
         assertEquals(LocalDate.of(2026, 11, 1), vm.uiState.value.watchedOn)
+        val events = mutableListOf<EditorEvent>()
+        backgroundScope.launch(dispatcher) { vm.events.collect { events += it } }
         vm.save("Yeni")
         assertEquals(7L, diary.saved.single().id)
-        assertEquals(EditorResult.Updated, vm.uiState.value.finished)
+        assertEquals(listOf(EditorEvent.UPDATED), events)
+        assertNull(vm.uiState.value.stamped)      // Güncellemede damga yok, ekran kapanır
+    }
+
+    @Test
+    fun `degisiklik yoksa soru sorulmaz, puan ya da metin degisince sorulur`() = runTest(dispatcher) {
+        diary.entries.value = listOf(entry(7, LocalDate.of(2026, 11, 1)))
+        val vm = editor(entryId = 7)
+        assertFalse(vm.uiState.value.hasChanges("Güzel"))
+        assertFalse(vm.uiState.value.hasChanges("Güzel  "))  // Sondaki boşluk değişiklik sayılmaz
+        assertTrue(vm.uiState.value.hasChanges("Güzel değilmiş"))
+        vm.onRatingChange(3)
+        assertTrue(vm.uiState.value.hasChanges("Güzel"))
+        vm.onRatingChange(8)
+        assertFalse(vm.uiState.value.hasChanges("Güzel"))     // Eski puana dönünce değişiklik kalmaz
+    }
+
+    @Test
+    fun `silinince ekrani kapatma olayi bir kez gelir`() = runTest(dispatcher) {
+        diary.entries.value = listOf(entry(7, today))
+        val vm = editor(entryId = 7)
+        val events = mutableListOf<EditorEvent>()
+        backgroundScope.launch(dispatcher) { vm.events.collect { events += it } }
+        vm.delete()
+        vm.delete()
+        assertEquals(listOf(EditorEvent.DELETED), events)
     }
 
     @Test

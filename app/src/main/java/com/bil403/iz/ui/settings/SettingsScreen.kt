@@ -23,10 +23,10 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -45,11 +45,13 @@ import com.bil403.iz.R
 import com.bil403.iz.domain.FieldError
 import com.bil403.iz.domain.model.User
 import com.bil403.iz.domain.repository.ThemePreference
+import com.bil403.iz.ui.common.ObserveAsEvents
 import com.bil403.iz.ui.components.FormDialog
 import com.bil403.iz.ui.components.FormField
 import com.bil403.iz.ui.components.PasswordField
 import com.bil403.iz.ui.components.TitleBar
 import com.bil403.iz.ui.theme.IzTheme
+import kotlinx.coroutines.launch
 import java.util.Locale
 
 /** STATEFUL kapsayıcı. */
@@ -63,13 +65,13 @@ fun SettingsScreen(
     val snackbar = remember { SnackbarHostState() }
     val resources = LocalResources.current
 
-    // Tek seferlik bildirim. Sıra önemli: önce göster, bitince durumdan sil. Tersi olsaydı message
-    // değiştiği an LaunchedEffect iptal olur, bildirim ekrana gelmeden kaybolurdu.
-    LaunchedEffect(state.message) {
-        state.message?.let { message ->
-            snackbar.showSnackbar(resources.getString(message.textRes()))
-            viewModel.onMessageShown()
-        }
+    val scope = rememberCoroutineScope()
+
+    // Tek seferlik bildirim (Hafta 7): ViewModel'in Channel'ından gelir. Durumda tutulmadığı için
+    // ekran dönünce tekrar gösterilmez, "gösterildi" diye ViewModel'e geri haber vermek de gerekmez.
+    ObserveAsEvents(viewModel.messages) { message ->
+        snackbar.currentSnackbarData?.dismiss()     // Art arda gelirse eskisi beklemesin, yenisi hemen çıksın
+        scope.launch { snackbar.showSnackbar(resources.getString(message.textRes())) }
     }
 
     Box(Modifier.fillMaxSize()) {

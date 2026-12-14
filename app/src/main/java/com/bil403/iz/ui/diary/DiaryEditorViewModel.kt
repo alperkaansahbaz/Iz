@@ -11,16 +11,19 @@ import com.bil403.iz.domain.repository.DiaryRepository
 import com.bil403.iz.domain.repository.MovieRepository
 import com.bil403.iz.ui.navigation.DiaryEditorRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import javax.inject.Inject
 
-/** Form ekranının durumu. Kaydetme bitince [finished] dolar, ekran ona göre kapanır. */
+/** Form ekranının durumu. Yeni kayıt eklenince [stamped] dolar, ekranda bilet damgalanır. */
 data class DiaryEditorUiState(
     val movie: Movie? = null,
     val isNew: Boolean = true,
@@ -31,15 +34,32 @@ data class DiaryEditorUiState(
     val initialReview: String = "",
     val isRewatch: Boolean = false,
     val isBusy: Boolean = false,
-    val finished: EditorResult? = null,
+    /**
+     * Damga animasyonu DURUMDUR, olay değil: ekran dönerse animasyon yine görünmeli.
+     * Bu yüzden Channel'a değil buraya konur.
+     */
+    val stamped: DiaryEntry? = null,
+    /** Form açıldığındaki değerler. "Kaydedilmemiş değişiklik var mı?" bununla karşılaştırılır. */
+    val original: EditorSnapshot? = null,
+) {
+    /**
+     * Kullanıcı bir şey değiştirdi mi? İnceleme metni ekranda tutulduğu için parametre olarak gelir.
+     * Saf fonksiyon: Android'e bağlı değil, birim testiyle denenir.
+     */
+    fun hasChanges(review: String): Boolean =
+        original != null && EditorSnapshot(watchedOn, ratingHalf, isRewatch, review.trim()) != original
+}
+
+/** Formun karşılaştırılan alanları. data class: == bütün alanları tek tek karşılaştırır. */
+data class EditorSnapshot(
+    val watchedOn: LocalDate,
+    val ratingHalf: Int?,
+    val isRewatch: Boolean,
+    val review: String,
 )
 
-sealed interface EditorResult {
-    /** Yeni kayıt: ekranda bu bilet damgalanır. */
-    data class Added(val ticket: DiaryEntry) : EditorResult
-    data object Updated : EditorResult
-    data object Deleted : EditorResult
-}
+/** Tek seferlik olaylar (Hafta 7): ikisinde de ekran kapanır, ama bir kez. */
+enum class EditorEvent { UPDATED, DELETED }
 
 @HiltViewModel
 class DiaryEditorViewModel(
@@ -68,23 +88,35 @@ class DiaryEditorViewModel(
     )
     val uiState: StateFlow<DiaryEditorUiState> = _uiState.asStateFlow()
 
+    /** ViewModel güdümlü gezinme: "kapat" kararı burada verilir, ekran yalnızca uygular. */
+    private val _events = Channel<EditorEvent>(Channel.BUFFERED)
+    val events: Flow<EditorEvent> = _events.receiveAsFlow()
+
     init {
         viewModelScope.launch {
             val entry = if (entryId == 0L) null else diaryRepository.findEntry(entryId)
             if (entry != null) {
+                val review = entry.review.orEmpty()
                 _uiState.update {
                     it.copy(
                         movie = entry.movie,
                         watchedOn = entry.watchedOn,
                         ratingHalf = entry.ratingHalf,
-                        initialReview = entry.review.orEmpty(),
+                        initialReview = review,
                         isRewatch = entry.isRewatch,
+                        original = EditorSnapshot(entry.watchedOn, entry.ratingHalf, entry.isRewatch, review.trim()),
                     )
                 }
             } else {
                 val movie = movieRepository.observeMovie(movieId).first()
                 val watchedBefore = diaryRepository.observeWatchCount(movieId).first() > 0
-                _uiState.update { it.copy(movie = movie, isRewatch = watchedBefore) }
+                _uiState.update {
+                    it.copy(
+                        movie = movie,
+                        isRewatch = watchedBefore,
+                        original = EditorSnapshot(it.watchedOn, null, watchedBefore, ""),
+                    )
+                }
             }
         }
     }
@@ -107,14 +139,14 @@ class DiaryEditorViewModel(
         viewModelScope.launch {
             val draft = DiaryDraft(entryId, movieId, state.watchedOn, state.ratingHalf, review, state.isRewatch)
             diaryRepository.save(draft)
-            val result = if (state.isNew) {
-                EditorResult.Added(
-                    DiaryEntry(0, movie, state.watchedOn, state.ratingHalf, review.trim().ifEmpty { null }, state.isRewatch, false),
+            if (state.isNew) {
+                val ticket = DiaryEntry(
+                    0, movie, state.watchedOn, state.ratingHalf, review.trim().ifEmpty { null }, state.isRewatch, false,
                 )
+                _uiState.update { it.copy(stamped = ticket) }
             } else {
-                EditorResult.Updated
+                _events.send(EditorEvent.UPDATED)
             }
-            _uiState.update { it.copy(finished = result) }
         }
     }
 
@@ -123,7 +155,7 @@ class DiaryEditorViewModel(
         _uiState.update { it.copy(isBusy = true) }
         viewModelScope.launch {
             diaryRepository.delete(entryId)
-            _uiState.update { it.copy(finished = EditorResult.Deleted) }
+            _events.send(EditorEvent.DELETED)
         }
     }
 }

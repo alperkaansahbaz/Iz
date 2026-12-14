@@ -35,6 +35,9 @@ class SettingsViewModelTest {
     private val cache = FakeCacheRepository()
     private val history = FakeSearchHistoryRepository()
 
+    /** Channel'dan gelen bildirimler: ekranın göreceği sırayla birikir. */
+    private val messages = mutableListOf<SettingsMessage>()
+
     @Before
     fun setUp() = Dispatchers.setMain(dispatcher)
 
@@ -44,6 +47,7 @@ class SettingsViewModelTest {
     private fun TestScope.start(accounts: FakeAccountRepository = FakeAccountRepository()) =
         SettingsViewModel(accounts, settings, cache, history).also { vm ->
             backgroundScope.launch(dispatcher) { vm.uiState.collect {} }
+            backgroundScope.launch(dispatcher) { vm.messages.collect { messages += it } }
         }
 
     @Test
@@ -65,7 +69,7 @@ class SettingsViewModelTest {
         vm.saveName(" Yeni ad ")
         assertEquals("Yeni ad", vm.uiState.value.user?.displayName)
         assertNull(vm.uiState.value.dialog)
-        assertEquals(SettingsMessage.NAME_SAVED, vm.uiState.value.message)
+        assertEquals(listOf(SettingsMessage.NAME_SAVED), messages)
     }
 
     @Test
@@ -77,7 +81,7 @@ class SettingsViewModelTest {
         assertNotNull(vm.uiState.value.dialog)
 
         vm.changePassword("gizli-sifre", "yeni-sifre", "yeni-sifre")
-        assertEquals(SettingsMessage.PASSWORD_CHANGED, vm.uiState.value.message)
+        assertEquals(listOf(SettingsMessage.PASSWORD_CHANGED), messages)
     }
 
     @Test
@@ -85,7 +89,7 @@ class SettingsViewModelTest {
         val vm = start()
         vm.changePassword("gizli-sifre", "kisa", "baska")
         assertEquals(setOf(FieldError.PASSWORD_SHORT, FieldError.PASSWORD_MISMATCH), vm.uiState.value.fieldErrors)
-        assertNull(vm.uiState.value.message)
+        assertTrue(messages.isEmpty())
     }
 
     @Test
@@ -123,8 +127,7 @@ class SettingsViewModelTest {
         val vm = start()
         vm.clearHistory()
         assertTrue(history.items.value.isEmpty())
-        assertEquals(SettingsMessage.HISTORY_CLEARED, vm.uiState.value.message)
-        vm.onMessageShown()
-        assertNull(vm.uiState.value.message)
+        // Bildirim durumda değil: tam bir kez gelir, geri alınması gerekmez.
+        assertEquals(listOf(SettingsMessage.HISTORY_CLEARED), messages)
     }
 }

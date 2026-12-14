@@ -17,6 +17,8 @@ Kişisel film günlüğü uygulaması. BİL-403 Mobil Sistemlerde Uygulama Geli�
 - **Çevrimdışı çalışma:** internet yokken kayıtlı bilgiler görünür, bağlantı gelince Keşfet kendini yeniler
 - **Şifreli DNS:** düz DNS sorgusunun engellendiği ağlarda da TMDB'ye ulaşır
 - **Tablet ve yatay ekran:** sütun sayısı ve görsel boyu ekran genişliğinden hesaplanır
+- **Bağlantıyla açılış:** `iz://film/603` gibi bir bağlantı doğrudan film detayını açar
+- **Kaydedilmemiş form koruması:** günlük formunda değişiklik varken geri tuşu önce sorar
 
 ## Kullanılan teknolojiler
 
@@ -88,6 +90,11 @@ com.bil403.iz
 | 6 | `@Qualifier`, `@IoDispatcher`, field injection | `di/Qualifiers.kt`, `data/repository/CacheRepositoryImpl.kt`, `IzApplication.kt` |
 | 6 | `SavedStateHandle.toRoute()`, assisted injection | `ui/detail/DetailViewModel.kt`, `ui/auth/AuthViewModel.kt` |
 | 6 | DTO → Entity → Domain, offline-first | `data/remote/dto/`, `data/local/entity/`, `domain/model/` |
+| 7 | Tek seferlik olaylar: `Channel(BUFFERED)`, `receiveAsFlow()` | `ui/settings/SettingsViewModel.kt`, `ui/diary/DiaryEditorViewModel.kt` |
+| 7 | `ObserveAsEvents`: `repeatOnLifecycle`, `Main.immediate`, `rememberUpdatedState` | `ui/common/ObserveAsEvents.kt` |
+| 7 | Durum mu olay mı: damga animasyonu durumda, "ekranı kapat" olayda | `ui/diary/DiaryEditorScreen.kt` |
+| 7 | `BackHandler(enabled)`, kaydedilmemiş değişiklik sorusu | `ui/diary/DiaryEditorScreen.kt` |
+| 7 | Deep link: `navDeepLink`, intent-filter | `ui/navigation/IzNavHost.kt`, `AndroidManifest.xml` |
 
 ## Kurulum
 

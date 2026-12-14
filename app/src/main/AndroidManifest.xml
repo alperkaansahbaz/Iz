@@ -9,7 +9,7 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <!-- android:name: Uygulama açılırken önce IzApplication sınıfı oluşturulur.
-         Bağımlılık kabımız (AppContainer) orada, tüm uygulama ömrü boyunca tek örnek olarak yaşar. -->
+         @HiltAndroidApp sayesinde Hilt'in bağımlılık grafiği orada kurulur, uygulama ömrü boyunca yaşar. -->
     <application
         android:name=".IzApplication"
         android:allowBackup="false"
@@ -30,6 +30,17 @@
                 <action android:name="android.intent.action.MAIN" />
 
                 <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- Hafta 7: Deep link. iz://film/603 gibi bir bağlantı bu Activity'yi açar;
+                 hangi ekranın gösterileceğine NavHost'taki navDeepLink karar verir.
+                 BROWSABLE: bağlantı tarayıcıdan ya da başka bir uygulamadan da açılabilsin. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data android:scheme="iz" android:host="film" />
             </intent-filter>
         </activity>
     </application>

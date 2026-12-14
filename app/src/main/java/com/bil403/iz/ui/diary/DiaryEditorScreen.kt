@@ -1,5 +1,6 @@
 package com.bil403.iz.ui.diary
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,7 +31,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -47,6 +47,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bil403.iz.R
 import com.bil403.iz.domain.model.Movie
 import com.bil403.iz.ui.common.LoadingView
+import com.bil403.iz.ui.common.ObserveAsEvents
 import com.bil403.iz.ui.components.PosterImage
 import com.bil403.iz.ui.components.StarRating
 import com.bil403.iz.ui.components.formatStars
@@ -68,26 +69,24 @@ fun DiaryEditorScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
-    when (val result = state.finished) {
-        is EditorResult.Added -> StampOverlay(result.ticket, onFinished = onAdded)
-        EditorResult.Updated, EditorResult.Deleted -> LaunchedEffect(result) { onClose() }
-        null -> {
-            val movie = state.movie
-            if (movie == null) {
-                LoadingView()
-            } else {
-                EditorForm(
-                    state = state,
-                    movie = movie,
-                    onClose = onClose,
-                    onDateChange = viewModel::onDateChange,
-                    onRatingChange = viewModel::onRatingChange,
-                    onRewatchChange = viewModel::onRewatchChange,
-                    onSave = viewModel::save,
-                    onDelete = viewModel::delete,
-                )
-            }
-        }
+    // Güncellendi/silindi: tek seferlik olay, ekran bir kez kapanır (Hafta 7: ViewModel güdümlü gezinme).
+    ObserveAsEvents(viewModel.events) { onClose() }
+
+    val ticket = state.stamped
+    val movie = state.movie
+    when {
+        ticket != null -> StampOverlay(ticket, onFinished = onAdded)
+        movie == null -> LoadingView()
+        else -> EditorForm(
+            state = state,
+            movie = movie,
+            onClose = onClose,
+            onDateChange = viewModel::onDateChange,
+            onRatingChange = viewModel::onRatingChange,
+            onRewatchChange = viewModel::onRewatchChange,
+            onSave = viewModel::save,
+            onDelete = viewModel::delete,
+        )
     }
 }
 
@@ -106,6 +105,13 @@ private fun EditorForm(
     var review by rememberSaveable { mutableStateOf(state.initialReview) }
     var showDatePicker by rememberSaveable { mutableStateOf(false) }
     var showDeleteDialog by rememberSaveable { mutableStateOf(false) }
+    var showDiscardDialog by rememberSaveable { mutableStateOf(false) }
+
+    // Kaydedilmemiş değişiklik varsa geri tuşu ekranı kapatmaz, önce sorar (Hafta 7: BackHandler).
+    // enabled = false iken geri tuşu normal çalışır: değişiklik yoksa soru sormanın anlamı yok.
+    val hasChanges = state.hasChanges(review)
+    val requestClose = { if (hasChanges) showDiscardDialog = true else onClose() }
+    BackHandler(enabled = hasChanges && !state.isBusy) { showDiscardDialog = true }
 
     Column(
         modifier = Modifier
@@ -115,7 +121,7 @@ private fun EditorForm(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
-        EditorHeader(movie, state.isNew, onClose)
+        EditorHeader(movie, state.isNew, onClose = requestClose)
 
         LabeledField(stringResource(R.string.editor_date)) {
             OutlinedButton(
@@ -199,6 +205,23 @@ private fun EditorForm(
             },
             dismissButton = {
                 TextButton(onClick = { showDeleteDialog = false }) { Text(stringResource(R.string.action_cancel)) }
+            },
+        )
+    }
+    if (showDiscardDialog) {
+        AlertDialog(
+            onDismissRequest = { showDiscardDialog = false },
+            title = { Text(stringResource(R.string.editor_discard_title)) },
+            text = { Text(stringResource(R.string.editor_discard_body)) },
+            confirmButton = {
+                TextButton(onClick = { showDiscardDialog = false; onClose() }) {
+                    Text(stringResource(R.string.editor_discard_confirm), color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDiscardDialog = false }) {
+                    Text(stringResource(R.string.editor_discard_keep))
+                }
             },
         )
     }

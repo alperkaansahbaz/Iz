@@ -8,6 +8,7 @@ import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.navDeepLink
 import androidx.navigation.toRoute
 import com.bil403.iz.domain.model.BrowseKind
 import com.bil403.iz.ui.auth.AuthScreen
@@ -100,8 +101,13 @@ fun IzNavHost(
         composable<UpgradeAccountRoute> {
             AuthScreen(isUpgrade = true, onDone = { navController.popBackStack() })
         }
-        composable<DetailRoute> {
-            // Film kimliğini DetailViewModel'in Factory'si, SavedStateHandle.toRoute() ile okur.
+        composable<DetailRoute>(
+            // Hafta 7: Deep link. "iz://film/603" bağlantısı doğrudan bu ekranı açar.
+            // Tipli sürüm adresi rotadan üretir: iz://film/{movieId}. movieId yine Int olarak gelir.
+            // Geri yığını Navigation kurar: geri tuşu uygulamadan çıkmaz, başlangıç ekranına (Keşfet) döner.
+            deepLinks = listOf(navDeepLink<DetailRoute>(basePath = DEEP_LINK_FILM)),
+        ) {
+            // Film kimliğini DetailViewModel, SavedStateHandle.toRoute() ile okur (deep link'ten gelse de).
             DetailScreen(
                 onBack = { navController.popBackStack() },
                 onAddToDiary = { movieId -> navController.navigate(DiaryEditorRoute(movieId)) },
@@ -122,6 +128,9 @@ fun IzNavHost(
         }
     }
 }
+
+/** Manifest'teki intent-filter ile aynı şema ve adres: iz://film */
+const val DEEP_LINK_FILM = "iz://film"
 
 /** Sekmeler arası geçiş kuralı tek yerde: hem alt menü hem ekran içi geçişler bunu kullanır. */
 fun NavController.navigateToTab(tab: TopLevelDestination) {

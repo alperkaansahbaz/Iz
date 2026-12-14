@@ -106,6 +106,10 @@
     <string name="editor_delete">Kaydı sil</string>
     <string name="editor_delete_title">Kayıt silinsin mi?</string>
     <string name="editor_delete_body">Bu bilet koçanı günlüğünden kalkar. Bu işlem geri alınamaz.</string>
+    <string name="editor_discard_title">Değişiklikler kaydedilmedi</string>
+    <string name="editor_discard_body">Çıkarsan bu formda yaptığın değişiklikler kaybolur.</string>
+    <string name="editor_discard_confirm">Kaydetmeden çık</string>
+    <string name="editor_discard_keep">Düzenlemeye dön</string>
 
     <!-- Ortak -->
     <string name="action_ok">Tamam</string>

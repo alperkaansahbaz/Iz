@@ -13,10 +13,13 @@ import com.bil403.iz.domain.repository.ThemePreference
 import com.bil403.iz.domain.validateName
 import com.bil403.iz.domain.validateNewPassword
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -24,6 +27,7 @@ import javax.inject.Inject
 
 enum class SettingsDialog { NAME, PASSWORD, DELETE }
 
+/** Tek seferlik bildirimler: durumda değil Channel'da taşınır (Hafta 7). */
 enum class SettingsMessage { NAME_SAVED, PASSWORD_CHANGED, CACHE_CLEARED, HISTORY_CLEARED }
 
 data class SettingsUiState(
@@ -34,7 +38,6 @@ data class SettingsUiState(
     val fieldErrors: Set<FieldError> = emptySet(),
     val wrongPassword: Boolean = false,
     val isBusy: Boolean = false,
-    val message: SettingsMessage? = null,
 )
 
 @HiltViewModel
@@ -53,6 +56,14 @@ class SettingsViewModel @Inject constructor(
             state.copy(user = user, theme = theme)
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState())
 
+    /**
+     * Channel: her bildirim tam bir kez, tek alıcıya teslim edilir. BUFFERED: ekran o an
+     * dinlemiyorsa (arka planda) bildirim kaybolmaz, tamponda bekler.
+     * Dışarıya yalnızca okunabilir Flow açılır; bildirimi yalnızca ViewModel gönderebilir.
+     */
+    private val _messages = Channel<SettingsMessage>(Channel.BUFFERED)
+    val messages: Flow<SettingsMessage> = _messages.receiveAsFlow()
+
     init {
         refreshCacheSize()
     }
@@ -67,8 +78,6 @@ class SettingsViewModel @Inject constructor(
     fun closeDialog() {
         if (!local.value.isBusy) local.update { it.copy(dialog = null) }
     }
-
-    fun onMessageShown() = local.update { it.copy(message = null) }
 
     fun saveName(name: String) {
         val errors = validateName(name)
@@ -124,7 +133,10 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
-    private fun finish(message: SettingsMessage?) = local.update { it.copy(dialog = null, message = message) }
+    private suspend fun finish(message: SettingsMessage?) {
+        local.update { it.copy(dialog = null) }
+        message?.let { _messages.send(it) }
+    }
 
     /** Ortak kalıp: iş sürerken ikinci dokunuş yok sayılır, iş bitince düğmeler yeniden açılır. */
     private fun runAction(action: suspend () -> Unit) {
