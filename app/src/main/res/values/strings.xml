@@ -31,7 +31,6 @@
     <string name="tab_profile">Profil</string>
 
     <!-- Keşfet -->
-    <string name="discover_title">KEŞFET</string>
     <string name="discover_featured">VİTRİN</string>
     <string name="discover_featured_position">%1$d / %2$d</string>
     <string name="ticket_date">TARİH</string>

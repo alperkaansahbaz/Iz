@@ -5,6 +5,7 @@
 Kişisel film günlüğü uygulaması. BİL-403 Mobil Sistemlerde Uygulama Geliştirme dersi dönem projesi.
 
 <p>
+  <img src="docs/ekranlar/acilis.jpg" width="160" alt="Açılış ekranı">
   <img src="docs/ekranlar/kesfet.jpg" width="160" alt="Keşfet">
   <img src="docs/ekranlar/detay.jpg" width="160" alt="Film detayı">
   <img src="docs/ekranlar/gunluk-formu.jpg" width="160" alt="Günlük kaydı formu">
@@ -14,6 +15,7 @@ Kişisel film günlüğü uygulaması. BİL-403 Mobil Sistemlerde Uygulama Geli�
 
 ## Özellikler
 
+- **Marka:** açılış ekranında bilet logosu ve "İz · İzlediğin her filmin izi" yazısı (Android 12+), Keşfet'in tepesinde aynı işaret
 - **Keşfet:** kaydırılan vitrin, haftanın trendleri, popüler filmler, türe göre anlık süzme
 - **Ara ve Göz at:** yazdıkça sonuç gelir; vizyon, tür, yıl, dil ve platforma göre sayfalı listeler
 - **Detay:** özet, oyuncular, uygulama içinde fragman

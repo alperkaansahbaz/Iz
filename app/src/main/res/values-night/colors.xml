@@ -5,4 +5,5 @@
     <!-- Açılış ekranı: bordo üstünde altın -->
     <color name="splash_background">#FF170D12</color>
     <color name="splash_ticket">#FFD9A54A</color>
+    <color name="splash_slogan">#FFA8968C</color>
 </resources>

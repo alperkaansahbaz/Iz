@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- values-v31: Android 12 (API 31) ve üstünde bu dosya values/themes.xml'deki aynı adlı temayı ezer.
+         Fark tek satır: açılış ekranının altına marka yazısı (windowSplashScreenBrandingImage).
+         Bu özellik API 31'de geldi; eski sürümlerde açılış yine çalışır, sadece yazı görünmez. -->
+    <style name="Theme.Iz.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash</item>
+        <item name="postSplashScreenTheme">@style/Theme.Iz</item>
+        <item name="android:windowSplashScreenBrandingImage">@drawable/splash_branding</item>
+    </style>
+</resources>

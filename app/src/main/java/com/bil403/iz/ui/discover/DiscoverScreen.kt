@@ -35,6 +35,7 @@ import com.bil403.iz.domain.model.Movie
 import com.bil403.iz.ui.common.ErrorView
 import com.bil403.iz.ui.common.messageRes
 import com.bil403.iz.ui.common.posterColumns
+import com.bil403.iz.ui.components.BrandHeader
 import com.bil403.iz.ui.components.DiscoverSkeleton
 import com.bil403.iz.ui.components.FeaturedPager
 import com.bil403.iz.ui.components.GenreChips
@@ -107,11 +108,8 @@ private fun DiscoverColumn(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item(key = "title") {
-            Text(
-                text = stringResource(R.string.discover_title),
-                style = MaterialTheme.typography.headlineMedium,
-                modifier = Modifier.padding(horizontal = 16.dp),
-            )
+            // İkonun kendi iç boşluğu var; 8 dp ile yazı, alttaki satırların 16 dp hizasına oturur.
+            BrandHeader(Modifier.padding(horizontal = 8.dp))
         }
         state.refreshError?.let { error ->
             item(key = "refresh_error") { RefreshErrorBar(error, onRetry) }

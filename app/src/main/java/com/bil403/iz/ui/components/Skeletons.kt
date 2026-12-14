@@ -99,7 +99,7 @@ fun DiscoverSkeleton() = SkeletonScreen {
         Modifier.padding(horizontal = 16.dp, vertical = 20.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        LineBone(140.dp, 28.dp)
+        LineBone(170.dp, 56.dp) // marka başlığı (BrandHeader) kadar yer tutar, yüklenince sayfa zıplamaz
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { repeat(4) { LineBone(76.dp, 32.dp) } }
         // Vitrin sayfası en fazla 400 dp (FeaturedPager): iskelet de geniş ekranda büyümesin.
         Bone(Modifier.widthIn(max = 400.dp).fillMaxWidth(0.94f).aspectRatio(4f / 3f))
