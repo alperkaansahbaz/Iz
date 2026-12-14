@@ -3,11 +3,7 @@ package com.bil403.iz.di
 import android.content.Context
 import androidx.room.Room
 import com.bil403.iz.data.local.IzDatabase
-import com.bil403.iz.data.local.MIGRATION_1_2
-import com.bil403.iz.data.local.MIGRATION_2_3
-import com.bil403.iz.data.local.MIGRATION_3_4
-import com.bil403.iz.data.local.MIGRATION_4_5
-import com.bil403.iz.data.local.MIGRATION_5_6
+import com.bil403.iz.data.local.ALL_MIGRATIONS
 import com.bil403.iz.data.local.dao.DemoDao
 import com.bil403.iz.data.local.dao.DiaryDao
 import com.bil403.iz.data.local.dao.LibraryDao
@@ -36,7 +32,7 @@ object DatabaseModule {
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): IzDatabase =
         Room.databaseBuilder(context, IzDatabase::class.java, "iz.db")
-            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
+            .addMigrations(*ALL_MIGRATIONS)   // *: diziyi tek tek argümana açar (vararg)
             .build()
 
     // DAO'larda @Singleton yok: veritabanı zaten tek, db.movieDao() her seferinde aynı DAO'yu döner.

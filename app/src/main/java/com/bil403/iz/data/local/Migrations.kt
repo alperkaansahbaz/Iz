@@ -161,3 +161,9 @@ val MIGRATION_2_3 = object : Migration(2, 3) {
         db.execSQL("CREATE INDEX IF NOT EXISTS `index_diary_entries_watched_on` ON `diary_entries` (`watched_on`)")
     }
 }
+
+/**
+ * Uygulamanın kullandığı bütün geçişler, sırayla. Hem veritabanı kurulurken hem MigrationTest'te bu
+ * liste kullanılır: test, uygulamanın gerçekten çalıştırdığı geçişleri dener.
+ */
+val ALL_MIGRATIONS = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
