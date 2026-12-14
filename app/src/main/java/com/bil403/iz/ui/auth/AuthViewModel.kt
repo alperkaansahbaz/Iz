@@ -1,17 +1,16 @@
 package com.bil403.iz.ui.auth
 
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
-import com.bil403.iz.IzApplication
 import com.bil403.iz.domain.AccountForm
 import com.bil403.iz.domain.FieldError
 import com.bil403.iz.domain.model.AccountResult
 import com.bil403.iz.domain.repository.AccountRepository
 import com.bil403.iz.domain.validateRegistration
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedFactory
+import dagger.assisted.AssistedInject
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -35,9 +34,10 @@ data class AuthUiState(
  * Giriş ve kayıt. Şifreler bu sınıfta DURUM olarak tutulmaz, yalnızca [submit] anında geçer.
  * [isUpgrade]: misafir kendi hesabını açıyor; kayıtları her zaman yeni hesaba geçer.
  */
-class AuthViewModel(
+@HiltViewModel(assistedFactory = AuthViewModel.Factory::class)
+class AuthViewModel @AssistedInject constructor(
     private val accounts: AccountRepository,
-    private val isUpgrade: Boolean,
+    @Assisted private val isUpgrade: Boolean,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(AuthUiState())
@@ -93,12 +93,12 @@ class AuthViewModel(
         viewModelScope.launch { accounts.continueAsGuest() }
     }
 
-    companion object {
-        fun factory(isUpgrade: Boolean): ViewModelProvider.Factory = viewModelFactory {
-            initializer {
-                val app = this[APPLICATION_KEY] as IzApplication
-                AuthViewModel(app.container.accountRepository, isUpgrade)
-            }
-        }
+    /**
+     * Hilt depoyu bilir ama isUpgrade'i bilemez: o değer ekrandan gelir.
+     * Assisted injection ikisini bu fabrikada buluşturur (@Assisted = "bunu çağıran verecek").
+     */
+    @AssistedFactory
+    interface Factory {
+        fun create(isUpgrade: Boolean): AuthViewModel
     }
 }

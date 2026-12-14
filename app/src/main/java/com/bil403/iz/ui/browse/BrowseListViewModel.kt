@@ -1,14 +1,10 @@
 package com.bil403.iz.ui.browse
 
 import androidx.compose.runtime.Immutable
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
-import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation.toRoute
-import com.bil403.iz.IzApplication
 import com.bil403.iz.domain.model.BrowseFilter
 import com.bil403.iz.domain.model.BrowseKind
 import com.bil403.iz.domain.model.DataError
@@ -16,11 +12,13 @@ import com.bil403.iz.domain.model.DataResult
 import com.bil403.iz.domain.model.Movie
 import com.bil403.iz.domain.repository.BrowseRepository
 import com.bil403.iz.ui.navigation.BrowseListRoute
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 /** Sayfalı liste tek nesnede: ilk yükleme, devamı yükleniyor, hata ve son sayfa hepsi buradan okunur. */
 @Immutable
@@ -31,10 +29,20 @@ data class BrowseListUiState(
     val endReached: Boolean = false,
 )
 
+@HiltViewModel
 class BrowseListViewModel(
     private val filter: BrowseFilter,
     private val repository: BrowseRepository,
 ) : ViewModel() {
+
+    /** Hilt bu kurucuyu kullanır: rota SavedStateHandle'dan okunur (süreç ölse bile kaybolmaz). Testler asıl kurucuya sahte depo verir. */
+    @Inject
+    constructor(savedStateHandle: SavedStateHandle, repository: BrowseRepository) : this(
+        filter = savedStateHandle.toRoute<BrowseListRoute>().let { route ->
+            BrowseFilter(BrowseKind.valueOf(route.kind), route.value)
+        },
+        repository = repository,
+    )
 
     private val _uiState = MutableStateFlow(BrowseListUiState())
     val uiState: StateFlow<BrowseListUiState> = _uiState.asStateFlow()
@@ -68,19 +76,6 @@ class BrowseListViewModel(
                         )
                     }
                 }
-            }
-        }
-    }
-
-    companion object {
-        val Factory = viewModelFactory {
-            initializer {
-                val container = (this[APPLICATION_KEY] as IzApplication).container
-                val route = createSavedStateHandle().toRoute<BrowseListRoute>()
-                BrowseListViewModel(
-                    filter = BrowseFilter(BrowseKind.valueOf(route.kind), route.value),
-                    repository = container.browseRepository,
-                )
             }
         }
     }

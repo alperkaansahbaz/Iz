@@ -18,9 +18,12 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import javax.inject.Inject
+import javax.inject.Singleton
 
 /** Sözleşmenin gerçek hali. İş mantığı içermez: veriyi getirir, çevirir ve taşır (Hafta 4). */
-class MovieRepositoryImpl(
+@Singleton
+class MovieRepositoryImpl @Inject constructor(
     private val api: TmdbApiService,
     private val movieDao: MovieDao,
 ) : MovieRepository {

@@ -1,26 +1,32 @@
 package com.bil403.iz.data.repository
 
 import com.bil403.iz.data.local.dao.UserDao
-import com.bil403.iz.data.local.entity.UserEntity
 import com.bil403.iz.data.local.entity.SessionEntity
+import com.bil403.iz.data.local.entity.UserEntity
 import com.bil403.iz.data.security.PasswordHasher
+import com.bil403.iz.di.DefaultDispatcher
 import com.bil403.iz.domain.AccountForm
 import com.bil403.iz.domain.model.AccountResult
 import com.bil403.iz.domain.model.User
 import com.bil403.iz.domain.normalizeUsername
 import com.bil403.iz.domain.repository.AccountRepository
 import com.bil403.iz.domain.repository.SessionProvider
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
+import javax.inject.Inject
+import javax.inject.Singleton
 
 private const val GUEST_NAME = "Misafir"
 
-class AccountRepositoryImpl(
+/** @Singleton: oturum bilgisi tek yerde tutulur; hem hesap ekranları hem diğer depolar aynı örneği görür. */
+@Singleton
+class AccountRepositoryImpl @Inject constructor(
     private val userDao: UserDao,
-    private val hasher: PasswordHasher = PasswordHasher(),
+    private val hasher: PasswordHasher,
+    @DefaultDispatcher private val cpuDispatcher: CoroutineDispatcher,
 ) : AccountRepository, SessionProvider {
 
     override val currentUser: Flow<User?> =
@@ -88,7 +94,7 @@ class AccountRepositoryImpl(
     }
 
     /** Özet hesabı bilerek ağır: Default havuzunda yapılır, ekran donmaz (Hafta 3: Dispatchers). */
-    private suspend fun <T> onCpu(block: () -> T): T = withContext(Dispatchers.Default) { block() }
+    private suspend fun <T> onCpu(block: () -> T): T = withContext(cpuDispatcher) { block() }
 }
 
 private fun UserEntity.toDomain() = User(id, username, displayName, isGuest)

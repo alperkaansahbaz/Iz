@@ -6,6 +6,7 @@ plugins {
     alias(libs.plugins.kotlin.serialization) // Navigation'ın tip güvenli rotaları
     alias(libs.plugins.ksp)                 // Room'un @Entity/@Dao kodlarını derleme anında üretir (Hafta 4)
     alias(libs.plugins.room)                // Room şema dosyalarının nereye yazılacağını yönetir
+    alias(libs.plugins.hilt)                // Hafta 6: Hilt'in ürettiği kodu Application'a bağlar
 }
 
 // -----------------------------------------------------------------------------
@@ -77,6 +78,11 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
+
+    // --- Bağımlılık enjeksiyonu (Hafta 6). Bağımlılık grafiği derleme anında KSP ile üretilir ---
+    implementation(libs.hilt.android)
+    ksp(libs.hilt.compiler)
+    implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
 
     // --- Gezinme ---
     implementation(libs.androidx.navigation.compose)

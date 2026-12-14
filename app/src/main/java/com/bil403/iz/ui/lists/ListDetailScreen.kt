@@ -40,8 +40,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.bil403.iz.R
 import com.bil403.iz.domain.model.Movie
 import com.bil403.iz.domain.model.MovieList
@@ -67,7 +67,7 @@ private enum class ListDialog { RENAME, DELETE }
 fun ListDetailScreen(
     onBack: () -> Unit,
     onMovieClick: (Int) -> Unit,
-    viewModel: ListDetailViewModel = viewModel(factory = ListDetailViewModel.Factory),
+    viewModel: ListDetailViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     // Salt görsel durumlar ekrana ait (Hafta 3: UI Behavior).

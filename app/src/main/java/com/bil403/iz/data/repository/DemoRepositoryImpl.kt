@@ -7,24 +7,27 @@ import com.bil403.iz.data.local.entity.UserListEntity
 import com.bil403.iz.data.local.entity.UserMovieStateEntity
 import com.bil403.iz.data.mapper.toEntity
 import com.bil403.iz.data.remote.dto.MovieDto
+import com.bil403.iz.di.IoDispatcher
 import com.bil403.iz.domain.repository.DemoRepository
 import com.bil403.iz.domain.repository.SessionProvider
 import com.google.gson.Gson
 import com.google.gson.annotations.SerializedName
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
+import javax.inject.Inject
 
 /** Veriyi uygulamanın içindeki JSON'dan okur: internet olmadan da çalışır. */
-class DemoRepositoryImpl(
+class DemoRepositoryImpl @Inject constructor(
     private val assets: AssetManager,
     private val demoDao: DemoDao,
     private val session: SessionProvider,
+    @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) : DemoRepository {
 
     override suspend fun load() = session.withUser { userId ->
         // Dosya okuma disk işidir: IO havuzunda yapılır, Main Thread beklemez (Hafta 3: Dispatchers).
-        val seed = withContext(Dispatchers.IO) {
+        val seed = withContext(ioDispatcher) {
             assets.open(SEED_FILE).bufferedReader().use { Gson().fromJson(it, DemoSeed::class.java) }
         }
         // Tarihler "kaç gün önce" olarak yazılı: sunum günü de güncel görünür.

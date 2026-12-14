@@ -10,8 +10,11 @@ import com.bil403.iz.domain.repository.SessionProvider
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import javax.inject.Inject
+import javax.inject.Singleton
 
-class DiaryRepositoryImpl(
+@Singleton
+class DiaryRepositoryImpl @Inject constructor(
     private val diaryDao: DiaryDao,
     private val session: SessionProvider,
 ) : DiaryRepository {

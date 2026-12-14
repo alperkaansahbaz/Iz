@@ -1,14 +1,10 @@
 package com.bil403.iz.ui.browse
 
 import androidx.compose.runtime.Immutable
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
-import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation.toRoute
-import com.bil403.iz.IzApplication
 import com.bil403.iz.domain.model.BrowseKind
 import com.bil403.iz.domain.model.BrowseOption
 import com.bil403.iz.domain.model.DataError
@@ -16,6 +12,7 @@ import com.bil403.iz.domain.model.DataResult
 import com.bil403.iz.domain.repository.BrowseRepository
 import com.bil403.iz.domain.repository.MovieRepository
 import com.bil403.iz.ui.navigation.BrowsePickerRoute
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -23,6 +20,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.util.Locale
+import javax.inject.Inject
 
 sealed interface BrowsePickerUiState {
     data object Loading : BrowsePickerUiState
@@ -32,12 +30,25 @@ sealed interface BrowsePickerUiState {
     data class Success(val options: List<BrowseOption>) : BrowsePickerUiState
 }
 
+@HiltViewModel
 class BrowsePickerViewModel(
     private val kind: BrowseKind,
     private val movieRepository: MovieRepository,
     private val browseRepository: BrowseRepository,
     private val currentYear: Int = LocalDate.now().year,
 ) : ViewModel() {
+
+    /** Hilt bu kurucuyu kullanır: rota SavedStateHandle'dan okunur (süreç ölse bile kaybolmaz). Testler asıl kurucuya sahte depo verir. */
+    @Inject
+    constructor(
+        savedStateHandle: SavedStateHandle,
+        movieRepository: MovieRepository,
+        browseRepository: BrowseRepository,
+    ) : this(
+        kind = BrowseKind.valueOf(savedStateHandle.toRoute<BrowsePickerRoute>().kind),
+        movieRepository = movieRepository,
+        browseRepository = browseRepository,
+    )
 
     private val _uiState = MutableStateFlow<BrowsePickerUiState>(BrowsePickerUiState.Loading)
     val uiState: StateFlow<BrowsePickerUiState> = _uiState.asStateFlow()
@@ -71,20 +82,6 @@ class BrowsePickerViewModel(
             is DataResult.Success -> BrowsePickerUiState.Success(result.data)
             is DataResult.Failure -> BrowsePickerUiState.Error(result.error)
         }
-
-    companion object {
-        val Factory = viewModelFactory {
-            initializer {
-                val container = (this[APPLICATION_KEY] as IzApplication).container
-                val route = createSavedStateHandle().toRoute<BrowsePickerRoute>()
-                BrowsePickerViewModel(
-                    kind = BrowseKind.valueOf(route.kind),
-                    movieRepository = container.movieRepository,
-                    browseRepository = container.browseRepository,
-                )
-            }
-        }
-    }
 }
 
 private const val SINGLE_YEARS = 10

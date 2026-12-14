@@ -36,8 +36,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
 import com.bil403.iz.R
 import com.bil403.iz.domain.model.BrowseKind
@@ -84,7 +84,7 @@ fun BrowseListScreen(
     title: String,
     onBack: () -> Unit,
     onMovieClick: (Int) -> Unit,
-    viewModel: BrowseListViewModel = viewModel(factory = BrowseListViewModel.Factory),
+    viewModel: BrowseListViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     Column(Modifier.fillMaxSize()) {
@@ -186,7 +186,7 @@ fun BrowsePickerScreen(
     kind: BrowseKind,
     onBack: () -> Unit,
     onOptionClick: (BrowseOption) -> Unit,
-    viewModel: BrowsePickerViewModel = viewModel(factory = BrowsePickerViewModel.Factory),
+    viewModel: BrowsePickerViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     Column(Modifier.fillMaxSize()) {

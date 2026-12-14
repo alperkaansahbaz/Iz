@@ -4,17 +4,23 @@ import android.content.Context
 import android.net.ConnectivityManager
 import android.net.Network
 import com.bil403.iz.domain.repository.NetworkMonitor
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.distinctUntilChanged
+import javax.inject.Inject
+import javax.inject.Singleton
 
 /**
  * Ağ durumu dedektörü (Hafta 5: ConnectivityManager).
  * Android bu bilgiyi "geri çağırma" (callback) ile verir; callbackFlow onu bir Flow'a çevirir.
  */
-class ConnectivityNetworkMonitor(context: Context) : NetworkMonitor {
+@Singleton
+class ConnectivityNetworkMonitor @Inject constructor(
+    @ApplicationContext context: Context,
+) : NetworkMonitor {
 
     private val manager = context.getSystemService(ConnectivityManager::class.java)
 

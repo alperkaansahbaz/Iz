@@ -53,8 +53,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
 import com.bil403.iz.R
 import com.bil403.iz.domain.model.CastMember
@@ -83,7 +83,7 @@ private const val PROFILE_BASE_URL = "https://image.tmdb.org/t/p/w185"
 fun DetailScreen(
     onBack: () -> Unit,
     onAddToDiary: (Int) -> Unit,
-    viewModel: DetailViewModel = viewModel(factory = DetailViewModel.Factory),
+    viewModel: DetailViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val listChoices by viewModel.listChoices.collectAsStateWithLifecycle()

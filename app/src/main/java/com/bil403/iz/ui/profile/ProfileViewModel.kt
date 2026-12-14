@@ -1,17 +1,15 @@
 package com.bil403.iz.ui.profile
 
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
-import com.bil403.iz.IzApplication
+import com.bil403.iz.di.DefaultDispatcher
 import com.bil403.iz.domain.calculateStats
 import com.bil403.iz.domain.repository.AccountRepository
 import com.bil403.iz.domain.repository.DemoRepository
 import com.bil403.iz.domain.repository.DiaryRepository
 import com.bil403.iz.domain.repository.LibraryRepository
 import com.bil403.iz.domain.repository.MovieRepository
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
@@ -21,7 +19,9 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.LocalDate
+import javax.inject.Inject
 
+@HiltViewModel
 class ProfileViewModel(
     diaryRepository: DiaryRepository,
     libraryRepository: LibraryRepository,
@@ -31,6 +31,28 @@ class ProfileViewModel(
     today: () -> LocalDate = LocalDate::now,
     computeDispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) : ViewModel() {
+
+    /**
+     * Hilt bu kurucuyu kullanır. Hesap havuzu @DefaultDispatcher etiketiyle dışarıdan gelir;
+     * testler asıl kurucuya kendi test dispatcher'ını ve sabit bir "bugün" verir.
+     */
+    @Inject
+    constructor(
+        diaryRepository: DiaryRepository,
+        libraryRepository: LibraryRepository,
+        movieRepository: MovieRepository,
+        accountRepository: AccountRepository,
+        demoRepository: DemoRepository?,
+        @DefaultDispatcher computeDispatcher: CoroutineDispatcher,
+    ) : this(
+        diaryRepository = diaryRepository,
+        libraryRepository = libraryRepository,
+        movieRepository = movieRepository,
+        accountRepository = accountRepository,
+        demoRepository = demoRepository,
+        today = LocalDate::now,     // Bu parametre yalnızca asıl kurucuda var: çağrı oraya gider, kendine dönmez
+        computeDispatcher = computeDispatcher,
+    )
 
     /** Yayın derlemesinde false: gizli menü açılmaz. */
     val isDemoAvailable: Boolean = demoRepository != null
@@ -69,19 +91,4 @@ class ProfileViewModel(
             started = SharingStarted.WhileSubscribed(5_000),
             initialValue = ProfileUiState.Loading,
         )
-
-    companion object {
-        val Factory = viewModelFactory {
-            initializer {
-                val container = (this[APPLICATION_KEY] as IzApplication).container
-                ProfileViewModel(
-                    diaryRepository = container.diaryRepository,
-                    libraryRepository = container.libraryRepository,
-                    movieRepository = container.movieRepository,
-                    accountRepository = container.accountRepository,
-                    demoRepository = container.demoRepository,
-                )
-            }
-        }
-    }
 }

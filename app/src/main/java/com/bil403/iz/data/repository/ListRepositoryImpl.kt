@@ -9,8 +9,11 @@ import com.bil403.iz.domain.repository.ListRepository
 import com.bil403.iz.domain.repository.SessionProvider
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import javax.inject.Inject
+import javax.inject.Singleton
 
-class ListRepositoryImpl(
+@Singleton
+class ListRepositoryImpl @Inject constructor(
     private val listDao: ListDao,
     private val session: SessionProvider,
 ) : ListRepository {

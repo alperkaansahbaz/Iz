@@ -8,8 +8,11 @@ import com.bil403.iz.domain.repository.LibraryRepository
 import com.bil403.iz.domain.repository.SessionProvider
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import javax.inject.Inject
+import javax.inject.Singleton
 
-class LibraryRepositoryImpl(
+@Singleton
+class LibraryRepositoryImpl @Inject constructor(
     private val libraryDao: LibraryDao,
     private val session: SessionProvider,
 ) : LibraryRepository {

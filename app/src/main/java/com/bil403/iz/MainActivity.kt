@@ -19,16 +19,21 @@ import com.bil403.iz.ui.AppViewModel
 import com.bil403.iz.ui.IzApp
 import com.bil403.iz.ui.SessionState
 import com.bil403.iz.ui.theme.IzTheme
+import dagger.hilt.android.AndroidEntryPoint
 import java.util.Locale
 
 /**
  * Uygulamanın tek Activity'si. Bütün ekranlar Compose ile, bu Activity'nin içinde çizilir.
  * Burada iş mantığı yok: temayı kurar ve kök Composable'ı başlatır.
+ *
+ * @AndroidEntryPoint: Hilt'in kapısı. Tek Activity olduğu için bütün Compose ekranları
+ * buradan hiltViewModel() ile ViewModel alabilir (Hafta 6: Single Activity + Hilt).
  */
+@AndroidEntryPoint
 class MainActivity : ComponentActivity() {
 
-    /** Kotlin mülk delegasyonu: ViewModel ekran dönmesinde yeniden yaratılmaz (Hafta 3: by viewModels()). */
-    private val appViewModel: AppViewModel by viewModels { AppViewModel.Factory }
+    /** Kotlin mülk delegasyonu: ViewModel ekran dönmesinde yeniden yaratılmaz. Fabrikayı Hilt verir. */
+    private val appViewModel: AppViewModel by viewModels()
 
     /**
      * Uygulama tek dilli (Türkçe). Telefon İngilizce olsa bile takvim gibi hazır

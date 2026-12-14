@@ -1,13 +1,9 @@
 package com.bil403.iz.ui.detail
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
-import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation.toRoute
-import com.bil403.iz.IzApplication
 import com.bil403.iz.domain.model.DataError
 import com.bil403.iz.domain.model.DataResult
 import com.bil403.iz.domain.model.LibraryState
@@ -19,6 +15,7 @@ import com.bil403.iz.domain.repository.LibraryRepository
 import com.bil403.iz.domain.repository.ListRepository
 import com.bil403.iz.domain.repository.MovieRepository
 import com.bil403.iz.ui.navigation.DetailRoute
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -26,7 +23,9 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
+@HiltViewModel
 class DetailViewModel(
     private val movieId: Int,
     private val movieRepository: MovieRepository,
@@ -34,6 +33,22 @@ class DetailViewModel(
     diaryRepository: DiaryRepository,
     private val listRepository: ListRepository,
 ) : ViewModel() {
+
+    /** Hilt bu kurucuyu kullanır: rota SavedStateHandle'dan okunur (süreç ölse bile kaybolmaz). Testler asıl kurucuya sahte depo verir. */
+    @Inject
+    constructor(
+        savedStateHandle: SavedStateHandle,
+        movieRepository: MovieRepository,
+        libraryRepository: LibraryRepository,
+        diaryRepository: DiaryRepository,
+        listRepository: ListRepository,
+    ) : this(
+        movieId = savedStateHandle.toRoute<DetailRoute>().movieId,
+        movieRepository = movieRepository,
+        libraryRepository = libraryRepository,
+        diaryRepository = diaryRepository,
+        listRepository = listRepository,
+    )
 
     private val extras = MutableStateFlow<ExtrasState>(ExtrasState.Loading)
 
@@ -104,21 +119,4 @@ class DetailViewModel(
             extras is ExtrasState.Ready -> DetailUiState.Error(DataError.NOT_FOUND)
             else -> DetailUiState.Loading
         }
-
-    companion object {
-        val Factory = viewModelFactory {
-            initializer {
-                val container = (this[APPLICATION_KEY] as IzApplication).container
-                // SavedStateHandle gezinme argümanlarını taşır; süreç ölüp dirilse bile film kimliği kaybolmaz.
-                val route = createSavedStateHandle().toRoute<DetailRoute>()
-                DetailViewModel(
-                    movieId = route.movieId,
-                    movieRepository = container.movieRepository,
-                    libraryRepository = container.libraryRepository,
-                    diaryRepository = container.diaryRepository,
-                    listRepository = container.listRepository,
-                )
-            }
-        }
-    }
 }

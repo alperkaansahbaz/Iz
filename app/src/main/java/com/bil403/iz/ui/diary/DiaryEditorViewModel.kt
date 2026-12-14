@@ -1,19 +1,16 @@
 package com.bil403.iz.ui.diary
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
-import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation.toRoute
-import com.bil403.iz.IzApplication
 import com.bil403.iz.domain.model.DiaryDraft
 import com.bil403.iz.domain.model.DiaryEntry
 import com.bil403.iz.domain.model.Movie
 import com.bil403.iz.domain.repository.DiaryRepository
 import com.bil403.iz.domain.repository.MovieRepository
 import com.bil403.iz.ui.navigation.DiaryEditorRoute
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -21,6 +18,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.LocalDate
+import javax.inject.Inject
 
 /** Form ekranının durumu. Kaydetme bitince [finished] dolar, ekran ona göre kapanır. */
 data class DiaryEditorUiState(
@@ -43,6 +41,7 @@ sealed interface EditorResult {
     data object Deleted : EditorResult
 }
 
+@HiltViewModel
 class DiaryEditorViewModel(
     private val movieId: Int,
     private val entryId: Long,
@@ -50,6 +49,19 @@ class DiaryEditorViewModel(
     private val diaryRepository: DiaryRepository,
     today: LocalDate = LocalDate.now(),
 ) : ViewModel() {
+
+    /** Hilt bu kurucuyu kullanır: rota SavedStateHandle'dan okunur (süreç ölse bile kaybolmaz). Testler asıl kurucuya sahte depo verir. */
+    @Inject
+    constructor(
+        savedStateHandle: SavedStateHandle,
+        movieRepository: MovieRepository,
+        diaryRepository: DiaryRepository,
+    ) : this(
+        movieId = savedStateHandle.toRoute<DiaryEditorRoute>().movieId,
+        entryId = savedStateHandle.toRoute<DiaryEditorRoute>().entryId,
+        movieRepository = movieRepository,
+        diaryRepository = diaryRepository,
+    )
 
     private val _uiState = MutableStateFlow(
         DiaryEditorUiState(isNew = entryId == 0L, watchedOn = today, today = today),
@@ -112,21 +124,6 @@ class DiaryEditorViewModel(
         viewModelScope.launch {
             diaryRepository.delete(entryId)
             _uiState.update { it.copy(finished = EditorResult.Deleted) }
-        }
-    }
-
-    companion object {
-        val Factory = viewModelFactory {
-            initializer {
-                val container = (this[APPLICATION_KEY] as IzApplication).container
-                val route = createSavedStateHandle().toRoute<DiaryEditorRoute>()
-                DiaryEditorViewModel(
-                    movieId = route.movieId,
-                    entryId = route.entryId,
-                    movieRepository = container.movieRepository,
-                    diaryRepository = container.diaryRepository,
-                )
-            }
         }
     }
 }

@@ -46,8 +46,8 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.bil403.iz.R
 import com.bil403.iz.domain.AccountForm
 import com.bil403.iz.domain.FieldError
@@ -62,9 +62,10 @@ import com.bil403.iz.ui.theme.IzTheme
 fun AuthScreen(
     isUpgrade: Boolean = false,
     onDone: () -> Unit = {},
-    viewModel: AuthViewModel = viewModel(
+    // key: giriş ekranı ile "hesabını aç" ekranı ayrı ViewModel alır.
+    viewModel: AuthViewModel = hiltViewModel<AuthViewModel, AuthViewModel.Factory>(
         key = "auth-$isUpgrade",
-        factory = AuthViewModel.factory(isUpgrade),
+        creationCallback = { factory -> factory.create(isUpgrade) },
     ),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()

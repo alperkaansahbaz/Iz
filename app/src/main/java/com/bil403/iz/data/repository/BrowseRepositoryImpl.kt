@@ -12,10 +12,13 @@ import com.bil403.iz.domain.model.MoviePage
 import com.bil403.iz.domain.repository.BrowseRepository
 import kotlinx.coroutines.CancellationException
 import java.time.LocalDate
+import javax.inject.Inject
+import javax.inject.Singleton
 
 private const val MAX_PROVIDERS = 30
 
-class BrowseRepositoryImpl(private val api: TmdbApiService) : BrowseRepository {
+@Singleton
+class BrowseRepositoryImpl @Inject constructor(private val api: TmdbApiService) : BrowseRepository {
 
     override suspend fun movies(filter: BrowseFilter, page: Int): DataResult<MoviePage> = request {
         api.discover(filter.toQueryParams(LocalDate.now()), page).toDomain()

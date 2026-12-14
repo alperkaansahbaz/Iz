@@ -42,8 +42,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.bil403.iz.R
 import com.bil403.iz.domain.model.Movie
 import com.bil403.iz.ui.common.LoadingView
@@ -64,7 +64,7 @@ private val DateFormat: DateTimeFormatter =
 fun DiaryEditorScreen(
     onClose: () -> Unit,
     onAdded: () -> Unit,
-    viewModel: DiaryEditorViewModel = viewModel(factory = DiaryEditorViewModel.Factory),
+    viewModel: DiaryEditorViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 

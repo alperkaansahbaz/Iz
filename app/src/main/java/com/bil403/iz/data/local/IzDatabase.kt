@@ -1,8 +1,6 @@
 package com.bil403.iz.data.local
 
-import android.content.Context
 import androidx.room.Database
-import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 import com.bil403.iz.data.local.dao.DemoDao
@@ -23,7 +21,10 @@ import com.bil403.iz.data.local.entity.UserEntity
 import com.bil403.iz.data.local.entity.UserListEntity
 import com.bil403.iz.data.local.entity.UserMovieStateEntity
 
-/** Veritabanının tek örneği (Hafta 4: Singleton Database). Şema app/schemas altına yazılır. */
+/**
+ * Veritabanı tanımı. Şema app/schemas altına yazılır.
+ * Tek örnek olmasını artık Hilt sağlıyor (di/DatabaseModule, @Singleton).
+ */
 @Database(
     entities = [
         MovieEntity::class,
@@ -51,21 +52,4 @@ abstract class IzDatabase : RoomDatabase() {
     abstract fun userDao(): UserDao
     abstract fun listDao(): ListDao
 
-    companion object {
-        @Volatile
-        private var instance: IzDatabase? = null   // Her thread güncel değeri görür
-
-        /** İki thread aynı anda istese bile synchronized sayesinde veritabanı bir kez kurulur. */
-        fun getInstance(context: Context): IzDatabase =
-            instance ?: synchronized(this) {
-                instance ?: Room.databaseBuilder(
-                    context.applicationContext,
-                    IzDatabase::class.java,
-                    "iz.db",
-                )
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
-                    .build()
-                    .also { instance = it }
-            }
-    }
 }

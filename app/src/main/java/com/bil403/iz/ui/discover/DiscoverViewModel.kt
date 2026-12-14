@@ -1,11 +1,7 @@
 package com.bil403.iz.ui.discover
 
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
-import com.bil403.iz.IzApplication
 import com.bil403.iz.domain.model.DataError
 import com.bil403.iz.domain.model.Feed
 import com.bil403.iz.domain.model.Genre
@@ -13,6 +9,7 @@ import com.bil403.iz.domain.model.Movie
 import com.bil403.iz.domain.model.RefreshResult
 import com.bil403.iz.domain.repository.MovieRepository
 import com.bil403.iz.domain.repository.NetworkMonitor
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -20,12 +17,14 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 /**
  * Keşfet ekranının orkestra şefi (Hafta 3). Ekrana hazır durum verir, olayları alır.
  * Dikkat: Bu dosyada tek bir androidx.compose import'u yok. Bu yüzden emülatörsüz test edilir.
  */
-class DiscoverViewModel(
+@HiltViewModel
+class DiscoverViewModel @Inject constructor(
     private val movieRepository: MovieRepository,   // Somut sınıf değil, sözleşme
     private val networkMonitor: NetworkMonitor,
 ) : ViewModel() {
@@ -127,13 +126,5 @@ class DiscoverViewModel(
 
     companion object {
         const val FEATURED_COUNT = 5
-
-        /** ViewModel'e parametre vermenin resmi yolu (Hafta 3: ViewModelProvider.Factory). */
-        val Factory = viewModelFactory {
-            initializer {
-                val app = this[APPLICATION_KEY] as IzApplication
-                DiscoverViewModel(app.container.movieRepository, app.container.networkMonitor)
-            }
-        }
     }
 }

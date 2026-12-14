@@ -1,14 +1,11 @@
 package com.bil403.iz.ui.search
 
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
-import com.bil403.iz.IzApplication
 import com.bil403.iz.domain.model.DataResult
 import com.bil403.iz.domain.repository.MovieRepository
 import com.bil403.iz.domain.repository.SearchHistoryRepository
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.Flow
@@ -25,9 +22,11 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
-class SearchViewModel(
+@HiltViewModel
+class SearchViewModel @Inject constructor(
     private val movieRepository: MovieRepository,
     private val historyRepository: SearchHistoryRepository,
 ) : ViewModel() {
@@ -98,12 +97,5 @@ class SearchViewModel(
     companion object {
         private const val DEBOUNCE_MS = 400L
         private const val MIN_QUERY_LENGTH = 2
-
-        val Factory = viewModelFactory {
-            initializer {
-                val app = this[APPLICATION_KEY] as IzApplication
-                SearchViewModel(app.container.movieRepository, app.container.searchHistoryRepository)
-            }
-        }
     }
 }

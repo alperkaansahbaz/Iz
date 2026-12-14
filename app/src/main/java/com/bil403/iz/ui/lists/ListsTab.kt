@@ -35,8 +35,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.bil403.iz.R
 import com.bil403.iz.domain.model.Movie
 import com.bil403.iz.domain.model.MovieList
@@ -56,7 +56,7 @@ private val NotchRadius = 7.dp
 @Composable
 fun ListsTab(
     onListClick: (Long) -> Unit,
-    viewModel: ListsViewModel = viewModel(factory = ListsViewModel.Factory),
+    viewModel: ListsViewModel = hiltViewModel(),
 ) {
     val lists by viewModel.lists.collectAsStateWithLifecycle()
     var isCreating by rememberSaveable { mutableStateOf(false) }

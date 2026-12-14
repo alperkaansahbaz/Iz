@@ -1,11 +1,7 @@
 package com.bil403.iz.ui.settings
 
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
-import com.bil403.iz.IzApplication
 import com.bil403.iz.domain.FieldError
 import com.bil403.iz.domain.model.AccountResult
 import com.bil403.iz.domain.model.User
@@ -16,6 +12,7 @@ import com.bil403.iz.domain.repository.SettingsRepository
 import com.bil403.iz.domain.repository.ThemePreference
 import com.bil403.iz.domain.validateName
 import com.bil403.iz.domain.validateNewPassword
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -23,6 +20,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 enum class SettingsDialog { NAME, PASSWORD, DELETE }
 
@@ -39,7 +37,8 @@ data class SettingsUiState(
     val message: SettingsMessage? = null,
 )
 
-class SettingsViewModel(
+@HiltViewModel
+class SettingsViewModel @Inject constructor(
     private val accounts: AccountRepository,
     private val settings: SettingsRepository,
     private val cache: CacheRepository,
@@ -136,20 +135,6 @@ class SettingsViewModel(
                 action()
             } finally {
                 local.update { it.copy(isBusy = false) }
-            }
-        }
-    }
-
-    companion object {
-        val Factory = viewModelFactory {
-            initializer {
-                val container = (this[APPLICATION_KEY] as IzApplication).container
-                SettingsViewModel(
-                    accounts = container.accountRepository,
-                    settings = container.settingsRepository,
-                    cache = container.cacheRepository,
-                    history = container.searchHistoryRepository,
-                )
             }
         }
     }

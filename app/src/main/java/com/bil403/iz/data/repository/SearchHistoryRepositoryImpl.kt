@@ -5,10 +5,13 @@ import com.bil403.iz.data.local.entity.RecentSearchEntity
 import com.bil403.iz.domain.repository.SearchHistoryRepository
 import com.bil403.iz.domain.repository.SessionProvider
 import kotlinx.coroutines.flow.Flow
+import javax.inject.Inject
+import javax.inject.Singleton
 
 private const val HISTORY_LIMIT = 8
 
-class SearchHistoryRepositoryImpl(
+@Singleton
+class SearchHistoryRepositoryImpl @Inject constructor(
     private val dao: SearchHistoryDao,
     private val session: SessionProvider,
 ) : SearchHistoryRepository {
