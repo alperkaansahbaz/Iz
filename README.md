@@ -4,6 +4,14 @@
 
 Kişisel film günlüğü uygulaması. BİL-403 Mobil Sistemlerde Uygulama Geliştirme dersi dönem projesi.
 
+<p>
+  <img src="docs/ekranlar/kesfet.jpg" width="160" alt="Keşfet">
+  <img src="docs/ekranlar/detay.jpg" width="160" alt="Film detayı">
+  <img src="docs/ekranlar/gunluk-formu.jpg" width="160" alt="Günlük kaydı formu">
+  <img src="docs/ekranlar/gunluk.jpg" width="160" alt="Günlük">
+  <img src="docs/ekranlar/profil.jpg" width="160" alt="Profil ve istatistik">
+</p>
+
 ## Özellikler
 
 - **Keşfet:** kaydırılan vitrin, haftanın trendleri, popüler filmler, türe göre anlık süzme
@@ -116,6 +124,10 @@ Proje yolunda Türkçe karakter bulunmamalıdır.
 ```
 
 `connectedDebugAndroidTest` bittiğinde uygulamayı cihazdan kaldırabilir; günlüğünüz varsa dikkat edin.
+
+## Yapay zekâ kullanımı
+
+Proje, dersin izin verdiği şekilde bir yapay zekâ kodlama asistanı (Claude) ile birlikte geliştirildi. Mimari kararlar ve her adımın gerekçesi birlikte çalışıldı, kullanılan yöntemler ders notlarıyla karşılaştırıldı. `docs/tasarim/` altındaki tasarım ve plan belgeleri bu çalışma düzenini de anlatır.
 
 ## Kaynaklar
 
