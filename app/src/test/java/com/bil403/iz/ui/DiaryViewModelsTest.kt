@@ -10,7 +10,10 @@ import com.bil403.iz.ui.components.formatStars
 import com.bil403.iz.ui.diary.DiaryEditorViewModel
 import com.bil403.iz.ui.diary.DiaryUiState
 import com.bil403.iz.ui.diary.DiaryViewModel
+import com.bil403.iz.domain.model.RemovedEntry
+import com.bil403.iz.ui.diary.DiaryMessage
 import com.bil403.iz.ui.diary.EditorEvent
+import com.bil403.iz.ui.diary.EditorResult
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
@@ -103,7 +106,7 @@ class DiaryViewModelsTest {
         backgroundScope.launch(dispatcher) { vm.events.collect { events += it } }
         vm.save("Yeni")
         assertEquals(7L, diary.saved.single().id)
-        assertEquals(listOf(EditorEvent.UPDATED), events)
+        assertEquals(listOf<EditorEvent>(EditorEvent.Updated), events)
         assertNull(vm.uiState.value.stamped)      // Güncellemede damga yok, ekran kapanır
     }
 
@@ -121,14 +124,52 @@ class DiaryViewModelsTest {
     }
 
     @Test
-    fun `silinince ekrani kapatma olayi bir kez gelir`() = runTest(dispatcher) {
+    fun `silinince ekrani kapatma olayi bir kez gelir ve kaydin kopyasini tasir`() = runTest(dispatcher) {
         diary.entries.value = listOf(entry(7, today))
         val vm = editor(entryId = 7)
         val events = mutableListOf<EditorEvent>()
         backgroundScope.launch(dispatcher) { vm.events.collect { events += it } }
         vm.delete()
         vm.delete()
-        assertEquals(listOf(EditorEvent.DELETED), events)
+        val deleted = events.single() as EditorEvent.Deleted
+        assertEquals("Film 1", deleted.movieTitle)
+        assertEquals(7L, deleted.removed?.draft?.id)            // "Geri al" için kopya geldi
+    }
+
+    @Test
+    fun `form sonucu JSON'a cevrilip aynen geri okunur`() {
+        val removed = RemovedEntry(DiaryDraft(7, 603, today, 9, "Efsane", isRewatch = true), createdAt = 100)
+        val result = EditorResult.from(EditorEvent.Deleted("Matrix", removed))!!
+        val back = EditorResult.decode(result.encode())
+        assertEquals(result, back)
+        assertEquals(removed, (back as EditorResult.Deleted).toRemovedEntry())
+        assertEquals(EditorResult.Updated, EditorResult.decode(EditorResult.Updated.encode()))
+        assertNull(EditorResult.from(EditorEvent.Deleted("Matrix", removed = null)))   // Geri alınacak bir şey yok
+    }
+
+    @Test
+    fun `silinen kayit bildirimi gelir, geri al denince kayit geri yazilir`() = runTest(dispatcher) {
+        val vm = DiaryViewModel(diary)
+        val messages = mutableListOf<DiaryMessage>()
+        backgroundScope.launch(dispatcher) { vm.messages.collect { messages += it } }
+        val removed = RemovedEntry(DiaryDraft(7, 603, today, 9, "Efsane"), createdAt = 100)
+
+        vm.onEditorResult(EditorResult.from(EditorEvent.Deleted("Matrix", removed))!!)
+        val message = messages.single() as DiaryMessage.Deleted
+        assertEquals("Matrix", message.movieTitle)
+
+        vm.undoDelete(message.removed)
+        assertEquals(listOf(removed), diary.restored)
+    }
+
+    @Test
+    fun `geri yazilamazsa kullaniciya soylenir`() = runTest(dispatcher) {
+        diary.restoreSucceeds = false
+        val vm = DiaryViewModel(diary)
+        val messages = mutableListOf<DiaryMessage>()
+        backgroundScope.launch(dispatcher) { vm.messages.collect { messages += it } }
+        vm.undoDelete(RemovedEntry(DiaryDraft(7, 603, today), createdAt = 100))
+        assertEquals(listOf<DiaryMessage>(DiaryMessage.RestoreFailed), messages)
     }
 
     @Test

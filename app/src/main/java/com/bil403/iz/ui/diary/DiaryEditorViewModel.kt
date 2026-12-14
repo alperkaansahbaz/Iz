@@ -7,6 +7,7 @@ import androidx.navigation.toRoute
 import com.bil403.iz.domain.model.DiaryDraft
 import com.bil403.iz.domain.model.DiaryEntry
 import com.bil403.iz.domain.model.Movie
+import com.bil403.iz.domain.model.RemovedEntry
 import com.bil403.iz.domain.repository.DiaryRepository
 import com.bil403.iz.domain.repository.MovieRepository
 import com.bil403.iz.ui.navigation.DiaryEditorRoute
@@ -59,7 +60,12 @@ data class EditorSnapshot(
 )
 
 /** Tek seferlik olaylar (Hafta 7): ikisinde de ekran kapanır, ama bir kez. */
-enum class EditorEvent { UPDATED, DELETED }
+sealed interface EditorEvent {
+    data object Updated : EditorEvent
+
+    /** [removed]: "Geri al" için kaydın kopyası. Kayıt zaten yoksa null. */
+    data class Deleted(val movieTitle: String, val removed: RemovedEntry?) : EditorEvent
+}
 
 @HiltViewModel
 class DiaryEditorViewModel(
@@ -145,7 +151,7 @@ class DiaryEditorViewModel(
                 )
                 _uiState.update { it.copy(stamped = ticket) }
             } else {
-                _events.send(EditorEvent.UPDATED)
+                _events.send(EditorEvent.Updated)
             }
         }
     }
@@ -153,9 +159,10 @@ class DiaryEditorViewModel(
     fun delete() {
         if (entryId == 0L || _uiState.value.isBusy) return
         _uiState.update { it.copy(isBusy = true) }
+        val title = _uiState.value.movie?.title.orEmpty()
         viewModelScope.launch {
-            diaryRepository.delete(entryId)
-            _events.send(EditorEvent.DELETED)
+            val removed = diaryRepository.delete(entryId)
+            _events.send(EditorEvent.Deleted(title, removed))
         }
     }
 }

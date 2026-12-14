@@ -16,6 +16,9 @@ fun DiaryEntryWithMovie.toDomain(): DiaryEntry = DiaryEntry(
 )
 
 /** Geçersiz puan ve boş inceleme diske yazılmaz, null olur. */
+/** Veritabanı satırından form verisine: "Geri al" için silinmeden önce alınan kopya. */
+fun DiaryEntryEntity.toDraft(): DiaryDraft = DiaryDraft(id, movieId, watchedOn, ratingHalf, review, isRewatch)
+
 fun DiaryDraft.toEntity(userId: Long, createdAt: Long): DiaryEntryEntity = DiaryEntryEntity(
     id = id,
     userId = userId,

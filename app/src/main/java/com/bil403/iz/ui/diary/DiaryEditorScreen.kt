@@ -60,17 +60,25 @@ import java.util.Locale
 private val DateFormat: DateTimeFormatter =
     DateTimeFormatter.ofPattern("d MMMM yyyy, EEEE", Locale.forLanguageTag("tr-TR"))
 
-/** STATEFUL kapsayıcı. [onClose]: kaydet/sil/geri. [onAdded]: damga animasyonu bitti. */
+/**
+ * STATEFUL kapsayıcı. [onClose]: kaydetmeden kapat. [onFinished]: güncellendi/silindi, sonuç alttaki
+ * ekrana bırakılır. [onAdded]: damga animasyonu bitti.
+ */
 @Composable
 fun DiaryEditorScreen(
     onClose: () -> Unit,
+    onFinished: (EditorResult) -> Unit,
     onAdded: () -> Unit,
     viewModel: DiaryEditorViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
     // Güncellendi/silindi: tek seferlik olay, ekran bir kez kapanır (Hafta 7: ViewModel güdümlü gezinme).
-    ObserveAsEvents(viewModel.events) { onClose() }
+    // Sonuç, Günlük ekranında bildirim (ve silmede "Geri al") olarak görünsün diye geri taşınır.
+    ObserveAsEvents(viewModel.events) { event ->
+        val result = EditorResult.from(event)
+        if (result != null) onFinished(result) else onClose()
+    }
 
     val ticket = state.stamped
     val movie = state.movie

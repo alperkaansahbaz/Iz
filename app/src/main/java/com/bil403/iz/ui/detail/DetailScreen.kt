@@ -88,11 +88,13 @@ fun DetailScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val listChoices by viewModel.listChoices.collectAsStateWithLifecycle()
     var showLists by rememberSaveable { mutableStateOf(false) }
+    val context = LocalContext.current
     DetailContent(
         state = state,
         listCount = listChoices.count { it.containsMovie },
         onListsClick = { showLists = true },
         onBack = onBack,
+        onShare = context::shareMovie,
         onAddToDiary = onAddToDiary,
         onLikeClick = viewModel::onLikeClick,
         onWatchlistClick = viewModel::onWatchlistClick,
@@ -115,11 +117,16 @@ fun DetailContent(
     listCount: Int,
     onListsClick: () -> Unit,
     onBack: () -> Unit,
+    onShare: (Movie) -> Unit,
     onAddToDiary: (Int) -> Unit,
     onLikeClick: () -> Unit,
     onWatchlistClick: () -> Unit,
     onRetry: () -> Unit,
 ) {
+    val buttonColors = IconButtonDefaults.filledIconButtonColors(
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+    )
     Box(Modifier.fillMaxSize()) {
         when (state) {
             DetailUiState.Loading -> DetailSkeleton()
@@ -134,15 +141,20 @@ fun DetailContent(
                 onRetry = onRetry,
             )
         }
-        FilledIconButton(
-            onClick = onBack,
-            modifier = Modifier.padding(12.dp),
-            colors = IconButtonDefaults.filledIconButtonColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                contentColor = MaterialTheme.colorScheme.onSurface,
-            ),
-        ) {
+        FilledIconButton(onClick = onBack, modifier = Modifier.padding(12.dp), colors = buttonColors) {
             Icon(painterResource(R.drawable.ic_back), contentDescription = stringResource(R.string.action_back))
+        }
+        // Paylaşılacak film ancak yüklendiyse bellidir: düğme yalnızca Success durumunda görünür.
+        if (state is DetailUiState.Success) {
+            FilledIconButton(
+                onClick = { onShare(state.movie) },
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(12.dp),
+                colors = buttonColors,
+            ) {
+                Icon(painterResource(R.drawable.ic_share), contentDescription = stringResource(R.string.action_share))
+            }
         }
     }
 }
@@ -474,7 +486,7 @@ private fun DetailPreview() {
                         MovieDetail(166, listOf("Dram"), listOf(CastMember(1, "Oyuncu", "Rol", null)), Trailer("x", "Fragman")),
                     ),
                 ),
-                listCount = 0, onListsClick = {}, onBack = {}, onAddToDiary = {}, onLikeClick = {}, onWatchlistClick = {}, onRetry = {},
+                listCount = 0, onListsClick = {}, onBack = {}, onShare = {}, onAddToDiary = {}, onLikeClick = {}, onWatchlistClick = {}, onRetry = {},
             )
         }
     }

@@ -106,6 +106,13 @@
     <string name="editor_delete">Kaydı sil</string>
     <string name="editor_delete_title">Kayıt silinsin mi?</string>
     <string name="editor_delete_body">Bu bilet koçanı günlüğünden kalkar. Bu işlem geri alınamaz.</string>
+    <string name="action_share">Paylaş</string>
+    <string name="share_chooser">Filmi paylaş</string>
+    <string name="share_movie">%1$s\n%2$s\n\nİz\'de aç: %3$s</string>
+    <string name="diary_updated">Kayıt güncellendi</string>
+    <string name="diary_deleted">%1$s kaydı silindi</string>
+    <string name="diary_restore_failed">Kayıt geri getirilemedi</string>
+    <string name="action_undo">Geri al</string>
     <string name="editor_discard_title">Değişiklikler kaydedilmedi</string>
     <string name="editor_discard_body">Çıkarsan bu formda yaptığın değişiklikler kaybolur.</string>
     <string name="editor_discard_confirm">Kaydetmeden çık</string>

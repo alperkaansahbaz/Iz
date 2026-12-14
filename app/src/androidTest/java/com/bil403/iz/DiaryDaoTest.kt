@@ -1,5 +1,6 @@
 package com.bil403.iz
 
+import android.database.sqlite.SQLiteConstraintException
 import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -139,5 +140,29 @@ class DiaryDaoTest {
         db.openHelper.writableDatabase.execSQL("DELETE FROM users WHERE id = $ALI")
         assertEquals(0, db.diaryDao().observeAll(ALI).first().size)
         assertEquals(1, db.diaryDao().observeAll(AYSE).first().size)
+    }
+
+    /** "Geri al": silinen satır aynı kimlik ve oluşturulma anıyla geri yazılabilir. */
+    @Test
+    fun silinenKayitAyniKimlikleGeriGelir() = runBlocking {
+        val id = db.diaryDao().insert(entry().copy(createdAt = 5))
+        val copy = db.diaryDao().find(ALI, id)!!.entry
+        db.diaryDao().delete(ALI, id)
+        assertNull(db.diaryDao().find(ALI, id))
+
+        db.diaryDao().insert(copy)
+        val back = db.diaryDao().find(ALI, id)!!.entry
+        assertEquals(copy, back)
+    }
+
+    /** Film bu arada silindiyse yabancı anahtar yazmayı reddeder; depo bunu yakalayıp false döner. */
+    @Test(expected = SQLiteConstraintException::class)
+    fun filmYoksaKayitGeriYazilamaz() {
+        runBlocking {
+            val id = db.diaryDao().insert(entry())
+            val copy = db.diaryDao().find(ALI, id)!!.entry
+            db.openHelper.writableDatabase.execSQL("DELETE FROM movies WHERE id = 1")
+            db.diaryDao().insert(copy)
+        }
     }
 }

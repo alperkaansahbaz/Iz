@@ -1,10 +1,13 @@
 package com.bil403.iz.data.repository
 
+import android.database.sqlite.SQLiteConstraintException
 import com.bil403.iz.data.local.dao.DiaryDao
 import com.bil403.iz.data.mapper.toDomain
+import com.bil403.iz.data.mapper.toDraft
 import com.bil403.iz.data.mapper.toEntity
 import com.bil403.iz.domain.model.DiaryDraft
 import com.bil403.iz.domain.model.DiaryEntry
+import com.bil403.iz.domain.model.RemovedEntry
 import com.bil403.iz.domain.repository.DiaryRepository
 import com.bil403.iz.domain.repository.SessionProvider
 import kotlinx.coroutines.flow.Flow
@@ -44,5 +47,23 @@ class DiaryRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun delete(entryId: Long) = session.withUser { userId -> diaryDao.delete(userId, entryId) }
+    override suspend fun delete(entryId: Long): RemovedEntry? {
+        val userId = session.userId.first() ?: return null
+        // Önce kopyasını al, sonra sil. find kullanıcıya göre arar: başkasının kaydı silinemez.
+        val row = diaryDao.find(userId, entryId)?.entry ?: return null
+        diaryDao.delete(userId, entryId)
+        return RemovedEntry(row.toDraft(), row.createdAt)
+    }
+
+    override suspend fun restore(removed: RemovedEntry): Boolean {
+        val userId = session.userId.first() ?: return false
+        return try {
+            // Kimlik dolu verildiği için Room yeni numara üretmez: kayıt eski kimliğiyle döner.
+            diaryDao.insert(removed.draft.toEntity(userId, removed.createdAt))
+            true
+        } catch (e: SQLiteConstraintException) {
+            // Bu arada film önbellekten temizlendiyse yabancı anahtar kuralı yazmayı reddeder.
+            false
+        }
+    }
 }

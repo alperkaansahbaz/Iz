@@ -14,11 +14,19 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -30,25 +38,72 @@ import com.bil403.iz.R
 import com.bil403.iz.domain.model.DiaryEntry
 import com.bil403.iz.domain.model.Movie
 import com.bil403.iz.ui.common.LoadingView
+import com.bil403.iz.ui.common.ObserveAsEvents
 import com.bil403.iz.ui.components.TicketStub
 import com.bil403.iz.ui.theme.IzTheme
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
+import kotlinx.coroutines.launch
 import java.util.Locale
 
 private val Turkish: Locale = Locale.forLanguageTag("tr-TR")
 private val MonthFormat: DateTimeFormatter = DateTimeFormatter.ofPattern("LLLL yyyy", Turkish)
 
-/** STATEFUL kapsayıcı. */
+/**
+ * STATEFUL kapsayıcı.
+ * [editorResult]: formun bu ekrana bıraktığı sonuç (JSON). [onEditorResultHandled]: okundu, sil.
+ */
 @Composable
 fun DiaryScreen(
+    editorResult: String?,
+    onEditorResultHandled: () -> Unit,
     onEntryClick: (DiaryEntry) -> Unit,
     onAddClick: () -> Unit,
     viewModel: DiaryViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    DiaryContent(state, onEntryClick, onAddClick)
+    val snackbar = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val resources = LocalResources.current
+
+    // Formdan gelen sonucu ViewModel'e ver, sonra çantadan sil (Hafta 7: önceki ekrana sonuç).
+    LaunchedEffect(editorResult) {
+        editorResult?.let { json ->
+            viewModel.onEditorResult(EditorResult.decode(json))
+            onEditorResultHandled()
+        }
+    }
+
+    // Hafta 7, slayt 37–38: etkileşimli bildirim. showSnackbar kullanıcının ne yaptığını döndürür.
+    ObserveAsEvents(viewModel.messages) { message ->
+        snackbar.currentSnackbarData?.dismiss()
+        scope.launch {
+            when (message) {
+                DiaryMessage.Updated -> snackbar.showSnackbar(resources.getString(R.string.diary_updated))
+                DiaryMessage.RestoreFailed -> snackbar.showSnackbar(resources.getString(R.string.diary_restore_failed))
+                is DiaryMessage.Deleted -> {
+                    val result = snackbar.showSnackbar(
+                        message = resources.getString(R.string.diary_deleted, message.movieTitle),
+                        actionLabel = resources.getString(R.string.action_undo),
+                        duration = SnackbarDuration.Long,      // Geri almaya fırsat kalsın: yaklaşık 10 sn
+                    )
+                    if (result == SnackbarResult.ActionPerformed) viewModel.undoDelete(message.removed)
+                }
+            }
+        }
+    }
+
+    Box(Modifier.fillMaxSize()) {
+        DiaryContent(state, onEntryClick, onAddClick)
+        // + düğmesinin üstünde dursun, onu örtmesin.
+        SnackbarHost(
+            hostState = snackbar,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = 80.dp),
+        )
+    }
 }
 
 /** STATELESS içerik. */

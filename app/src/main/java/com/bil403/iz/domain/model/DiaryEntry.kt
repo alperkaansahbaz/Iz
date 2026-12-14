@@ -25,3 +25,9 @@ data class DiaryDraft(
     val review: String? = null,
     val isRewatch: Boolean = false,
 )
+
+/**
+ * Silinen kaydın geri alınabilir tam kopyası ("Geri al" için).
+ * Kimlik ve oluşturulma anı da saklanır: geri gelen kayıt listede eski yerine oturur.
+ */
+data class RemovedEntry(val draft: DiaryDraft, val createdAt: Long)

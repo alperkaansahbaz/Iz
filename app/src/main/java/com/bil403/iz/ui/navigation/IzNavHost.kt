@@ -1,8 +1,10 @@
 package com.bil403.iz.ui.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
@@ -18,6 +20,7 @@ import com.bil403.iz.ui.browse.titleRes
 import com.bil403.iz.ui.detail.DetailScreen
 import com.bil403.iz.ui.diary.DiaryEditorScreen
 import com.bil403.iz.ui.diary.DiaryScreen
+import com.bil403.iz.ui.diary.EditorResult
 import com.bil403.iz.ui.discover.DiscoverScreen
 import com.bil403.iz.ui.lists.ListDetailScreen
 import com.bil403.iz.ui.profile.ProfileScreen
@@ -72,8 +75,14 @@ fun IzNavHost(
                 onMovieClick = { movieId -> navController.navigate(DetailRoute(movieId)) },
             )
         }
-        composable<DiaryRoute> {
+        composable<DiaryRoute> { backStackEntry ->
+            // Hafta 7: Formun bu ekrana bıraktığı sonuç. getStateFlow: değer gelince ekran haberdar olur.
+            val handle = backStackEntry.savedStateHandle
+            val editorResult by handle.getStateFlow<String?>(EditorResult.KEY, null).collectAsStateWithLifecycle()
             DiaryScreen(
+                editorResult = editorResult,
+                // Okununca silinir: sekmeler arasında gidip gelince bildirim tekrar çıkmaz.
+                onEditorResultHandled = { handle.remove<String>(EditorResult.KEY) },
                 onEntryClick = { entry -> navController.navigate(DiaryEditorRoute(entry.movie.id, entry.id)) },
                 onAddClick = { navController.navigateToTab(TopLevelDestination.SEARCH) },
             )
@@ -119,6 +128,11 @@ fun IzNavHost(
         ) {
             DiaryEditorScreen(
                 onClose = { navController.popBackStack() },
+                onFinished = { result ->
+                    // Hafta 7: Sonucu alttaki ekranın (Günlük) çantasına bırak, sonra kapan.
+                    navController.previousBackStackEntry?.savedStateHandle?.set(EditorResult.KEY, result.encode())
+                    navController.popBackStack()
+                },
                 onAdded = {
                     // Önce düzenleyiciyi kapat: Keşfet'e dönünce film detayı açık kalsın, form değil.
                     navController.popBackStack()
@@ -131,6 +145,9 @@ fun IzNavHost(
 
 /** Manifest'teki intent-filter ile aynı şema ve adres: iz://film */
 const val DEEP_LINK_FILM = "iz://film"
+
+/** Bir filmin bağlantısı: iz://film/603. Paylaşım metni de bunu kullanır, adres tek yerden üretilir. */
+fun filmDeepLink(movieId: Int): String = "$DEEP_LINK_FILM/$movieId"
 
 /** Sekmeler arası geçiş kuralı tek yerde: hem alt menü hem ekran içi geçişler bunu kullanır. */
 fun NavController.navigateToTab(tab: TopLevelDestination) {
