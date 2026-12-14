@@ -27,6 +27,8 @@ Kişisel film günlüğü uygulaması. BİL-403 Mobil Sistemlerde Uygulama Geli�
 - **Tablet ve yatay ekran:** sütun sayısı ve görsel boyu ekran genişliğinden hesaplanır
 - **Bağlantıyla açılış:** `iz://film/603` gibi bir bağlantı doğrudan film detayını açar
 - **Kaydedilmemiş form koruması:** günlük formunda değişiklik varken geri tuşu önce sorar
+- **Geri al:** silinen günlük kaydı, bildirimdeki tek dokunuşla eski yerine döner
+- **Paylaş:** film, TMDB adresi ve uygulama bağlantısıyla başka uygulamalara gönderilir
 
 ## Kullanılan teknolojiler
 
@@ -88,6 +90,7 @@ com.bil403.iz
 | 4 | Çoka-çok ilişki, köprü tablo | `data/local/entity/UserListEntity.kt` |
 | 4 | DAO, `Flow`, `@Transaction`, `@Upsert` | `data/local/dao/` |
 | 4 | TypeConverter, Singleton, Migration | `data/local/` |
+| 4 | Migration testi (`MigrationTestHelper`) | `app/src/androidTest/.../MigrationTest.kt` |
 | 4 | Repository sözleşmesi, SSOT, Mapper | `domain/repository/`, `data/repository/` |
 | 5 | `@GET`, `@Query`, `@Path`, `@SerializedName` | `data/remote/` |
 | 5 | Interceptor, OkHttp loglama | `data/remote/AuthInterceptor.kt`, `di/NetworkModule.kt` |
@@ -103,6 +106,9 @@ com.bil403.iz
 | 7 | Durum mu olay mı: damga animasyonu durumda, "ekranı kapat" olayda | `ui/diary/DiaryEditorScreen.kt` |
 | 7 | `BackHandler(enabled)`, kaydedilmemiş değişiklik sorusu | `ui/diary/DiaryEditorScreen.kt` |
 | 7 | Deep link: `navDeepLink`, intent-filter | `ui/navigation/IzNavHost.kt`, `AndroidManifest.xml` |
+| 7 | Önceki ekrana sonuç: `previousBackStackEntry.savedStateHandle` | `ui/navigation/IzNavHost.kt`, `ui/diary/EditorResult.kt` |
+| 7 | Etkileşimli bildirim: `actionLabel`, `SnackbarResult` ("Geri al") | `ui/diary/DiaryScreen.kt`, `ui/diary/DiaryViewModel.kt` |
+| 7 | Implicit intent ile paylaşım (`ACTION_SEND`) | `ui/detail/ShareMovie.kt` |
 
 ## Kurulum
 
