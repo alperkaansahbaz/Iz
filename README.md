@@ -16,6 +16,21 @@ Kişisel film günlüğü uygulaması. BİL-403 Mobil Sistemlerde Uygulama Geli�
 - **Ayarlar:** tema (Sistem, Açık, Bordo), ad ve şifre değiştirme, önbellek temizliği, hesap silme
 - **Çevrimdışı çalışma:** internet yokken kayıtlı bilgiler görünür, bağlantı gelince Keşfet kendini yeniler
 - **Şifreli DNS:** düz DNS sorgusunun engellendiği ağlarda da TMDB'ye ulaşır
+- **Tablet ve yatay ekran:** sütun sayısı ve görsel boyu ekran genişliğinden hesaplanır
+
+## Kullanılan teknolojiler
+
+| Alan | Teknoloji |
+|---|---|
+| Dil | Kotlin 2.2, Coroutines, Flow |
+| Arayüz | Jetpack Compose, Material 3, Navigation Compose (tip güvenli rotalar) |
+| Mimari | MVVM, tek yönlü veri akışı, Repository, offline-first |
+| Bağımlılık enjeksiyonu | Google Hilt (Dagger), KSP |
+| Yerel veri | Room (SQLite), DataStore |
+| Ağ | Retrofit, OkHttp, Gson, DNS-over-HTTPS |
+| Görsel ve video | Coil, android-youtube-player |
+| Test | JUnit 4, kotlinx-coroutines-test, AndroidX Test (gerçek SQLite) |
+| Veri kaynağı | TMDB API |
 
 ## Mimari
 
@@ -33,7 +48,7 @@ Compose ekranı  ── olaylar ──▶  ViewModel  ──▶  Repository (ara
 - **Her kullanıcı sorgusu hesaba göre süzülür.** Hesap silinince verileri `CASCADE` ile silinir.
 - **Veritabanı sürüm 6:** beş göç (1→6) veri kaybetmeden ilerler, şemalar `app/schemas/` altındadır.
 - **Tema tercihi DataStore'dadır:** tek bir değer için tablo gerekmez.
-- **Elle bağımlılık enjeksiyonu:** `AppContainer` + `ViewModelProvider.Factory`.
+- **Bağımlılıklar Hilt ile dağıtılır.** ViewModel'ler `@HiltViewModel`, depolar `@Inject constructor` ile kurulur; arayüz eşleşmeleri `@Binds`, Retrofit ve Room `@Provides` ile tarif edilir. Bağımlılık grafiği derleme anında doğrulanır.
 
 ```
 com.bil403.iz
@@ -41,7 +56,7 @@ com.bil403.iz
 ├── domain    model · repository (arayüzler) · StatsCalculator · AccountValidator
 ├── ui        theme · components · navigation · common · auth · discover · search · browse
 │             detail · diary · lists · profile · settings
-└── di        AppContainer
+└── di        Hilt modülleri: Network · Database · Repository · Dispatcher · App · Qualifiers
 ```
 
 ## Ders konuları nerede?
@@ -58,16 +73,21 @@ com.bil403.iz
 | 3 | `debounce`, `flatMapLatest` | `ui/search/SearchViewModel.kt` |
 | 3 | Dispatchers, Structured Concurrency | `ui/profile/ProfileViewModel.kt`, `data/repository/MovieRepositoryImpl.kt` |
 | 3 | `by viewModels()`, DataStore `Flow`'u | `MainActivity.kt`, `data/repository/SettingsRepositoryImpl.kt` |
-| 3 | Factory, elle DI, test edilebilirlik | `di/AppContainer.kt`, `app/src/test/` |
+| 3 | Test edilebilirlik: sahte depolar | `app/src/test/` |
 | 4 | Entity, ForeignKey, Index, `@Relation` | `data/local/entity/` |
 | 4 | Çoka-çok ilişki, köprü tablo | `data/local/entity/UserListEntity.kt` |
 | 4 | DAO, `Flow`, `@Transaction`, `@Upsert` | `data/local/dao/` |
 | 4 | TypeConverter, Singleton, Migration | `data/local/` |
 | 4 | Repository sözleşmesi, SSOT, Mapper | `domain/repository/`, `data/repository/` |
 | 5 | `@GET`, `@Query`, `@Path`, `@SerializedName` | `data/remote/` |
-| 5 | Interceptor, Singleton, OkHttp loglama | `data/remote/RetrofitClient.kt` |
+| 5 | Interceptor, OkHttp loglama | `data/remote/AuthInterceptor.kt`, `di/NetworkModule.kt` |
 | 5 | Hata yönetimi, Loading/Success/Error | `data/mapper/ErrorMapper.kt`, `ui/*/*UiState.kt` |
 | 5 | ConnectivityManager | `data/network/ConnectivityNetworkMonitor.kt` |
+| 6 | `@HiltAndroidApp`, `@AndroidEntryPoint`, `@HiltViewModel` | `IzApplication.kt`, `MainActivity.kt`, `ui/*/*ViewModel.kt` |
+| 6 | `@Module`, `@Provides`, `@Binds`, `@Singleton` | `di/` |
+| 6 | `@Qualifier`, `@IoDispatcher`, field injection | `di/Qualifiers.kt`, `data/repository/CacheRepositoryImpl.kt`, `IzApplication.kt` |
+| 6 | `SavedStateHandle.toRoute()`, assisted injection | `ui/detail/DetailViewModel.kt`, `ui/auth/AuthViewModel.kt` |
+| 6 | DTO → Entity → Domain, offline-first | `data/remote/dto/`, `data/local/entity/`, `domain/model/` |
 
 ## Kurulum
 
