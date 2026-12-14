@@ -1,6 +1,7 @@
 package com.bil403.iz.ui.discover
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -33,6 +34,7 @@ import com.bil403.iz.domain.model.Genre
 import com.bil403.iz.domain.model.Movie
 import com.bil403.iz.ui.common.ErrorView
 import com.bil403.iz.ui.common.messageRes
+import com.bil403.iz.ui.common.posterColumns
 import com.bil403.iz.ui.components.DiscoverSkeleton
 import com.bil403.iz.ui.components.FeaturedPager
 import com.bil403.iz.ui.components.GenreChips
@@ -40,7 +42,8 @@ import com.bil403.iz.ui.components.PosterCard
 import com.bil403.iz.ui.components.PosterTicket
 import com.bil403.iz.ui.theme.IzTheme
 
-private const val GRID_COLUMNS = 3
+private val ScreenPadding = 16.dp
+private val PosterSpacing = 10.dp
 
 /** STATEFUL kapsayıcı: ViewModel'i tanıyan tek yer. Çizim işini stateless içeriğe bırakır. */
 @Composable
@@ -80,9 +83,25 @@ private fun DiscoverLists(
     onGenreSelected: (Int?) -> Unit,
     onRetry: () -> Unit,
 ) {
-    // Satırlara bölme işi her çizimde değil, liste değişince yapılır (Hafta 2: remember + anahtar).
-    val popularRows = remember(state.popular) { state.popular.chunked(GRID_COLUMNS) }
+    // BoxWithConstraints: ebeveynin bize verdiği genişliği söyler. Sütun sayısı ondan çıkar:
+    // telefonda 3, tablette 5-8. Cihaz yan çevrilince genişlik değişir, sayı kendiliğinden güncellenir.
+    BoxWithConstraints {
+        val columns = posterColumns(maxWidth - ScreenPadding * 2, PosterSpacing)
+        // Satırlara bölme işi her çizimde değil, liste ya da sütun sayısı değişince yapılır (Hafta 2: remember + anahtar).
+        val popularRows = remember(state.popular, columns) { state.popular.chunked(columns) }
+        DiscoverColumn(state, popularRows, columns, onMovieClick, onGenreSelected, onRetry)
+    }
+}
 
+@Composable
+private fun DiscoverColumn(
+    state: DiscoverUiState.Success,
+    popularRows: List<List<Movie>>,
+    columns: Int,
+    onMovieClick: (Int) -> Unit,
+    onGenreSelected: (Int?) -> Unit,
+    onRetry: () -> Unit,
+) {
     LazyColumn(
         contentPadding = PaddingValues(vertical = 20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -117,7 +136,7 @@ private fun DiscoverLists(
             item(key = "popular_header") { SectionHeader(stringResource(R.string.discover_popular)) }
             // key: liste değişince Compose satırları kimliğinden tanır, hepsini yeniden çizmez.
             items(popularRows, key = { row -> row.first().id }) { row ->
-                PosterRow(row, onMovieClick)
+                PosterRow(row, columns, onMovieClick)
             }
         }
     }
@@ -171,12 +190,12 @@ private fun TrendingRow(movies: List<Movie>, onMovieClick: (Int) -> Unit) {
 }
 
 @Composable
-private fun PosterRow(movies: List<Movie>, onMovieClick: (Int) -> Unit) {
+private fun PosterRow(movies: List<Movie>, columns: Int, onMovieClick: (Int) -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+            .padding(horizontal = ScreenPadding),
+        horizontalArrangement = Arrangement.spacedBy(PosterSpacing),
     ) {
         movies.forEach { movie ->
             PosterCard(
@@ -187,7 +206,7 @@ private fun PosterRow(movies: List<Movie>, onMovieClick: (Int) -> Unit) {
             )
         }
         // Son satır eksikse boşlukları doldur ki afişler genişlemesin.
-        repeat(GRID_COLUMNS - movies.size) { Spacer(Modifier.weight(1f)) }
+        repeat(columns - movies.size) { Spacer(Modifier.weight(1f)) }
     }
 }
 
@@ -227,7 +246,9 @@ private fun RefreshErrorBar(error: DataError, onRetry: () -> Unit) {
     }
 }
 
-@Preview(showBackground = true)
+// İki @Preview: Android Studio telefon ve yatay tablet görünümünü yan yana çizer (Hafta 2: çoklu konfigürasyon).
+@Preview(name = "Telefon", showBackground = true)
+@Preview(name = "Tablet", showBackground = true, device = "spec:width=1280dp,height=800dp,dpi=240")
 @Composable
 private fun DiscoverPreview() {
     val movies = List(5) { Movie(it, "Film $it", "", null, null, null, 7.5, listOf(1)) }

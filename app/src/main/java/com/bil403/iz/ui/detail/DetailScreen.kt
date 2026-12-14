@@ -7,15 +7,17 @@ import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -48,6 +50,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -61,13 +64,18 @@ import com.bil403.iz.domain.model.Movie
 import com.bil403.iz.domain.model.MovieDetail
 import com.bil403.iz.domain.model.Trailer
 import com.bil403.iz.ui.common.ErrorView
+import com.bil403.iz.ui.common.PlayerMaxWidth
+import com.bil403.iz.ui.common.WideScreenWidth
+import com.bil403.iz.ui.common.headerHeight
 import com.bil403.iz.ui.common.messageRes
+import com.bil403.iz.ui.common.readableWidth
 import com.bil403.iz.ui.common.scoreText
 import com.bil403.iz.ui.components.DetailSkeleton
 import com.bil403.iz.ui.components.MovieTicket
 import com.bil403.iz.ui.theme.IzTheme
 
 private const val BACKDROP_BASE_URL = "https://image.tmdb.org/t/p/w780"
+private const val BACKDROP_WIDE_BASE_URL = "https://image.tmdb.org/t/p/w1280"
 private const val PROFILE_BASE_URL = "https://image.tmdb.org/t/p/w185"
 
 /** STATEFUL kapsayıcı. */
@@ -157,11 +165,15 @@ private fun MovieBody(
             .verticalScroll(rememberScrollState())
             .padding(bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
+        // Geniş ekranda içerik sütunu ortada durur; telefonda zaten tam genişlik.
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         TrailerHeader(state.movie, detail?.trailer)
 
         Column(
-            modifier = Modifier.padding(horizontal = 16.dp),
+            modifier = Modifier
+                .readableWidth()
+                .padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             MovieTicket(state.movie.title, state.movie.posterPath, posterWidth = 92.dp) {
@@ -214,11 +226,15 @@ private fun MovieBody(
             )
         }
 
-        detail?.cast?.takeIf { it.isNotEmpty() }?.let { cast -> CastRow(cast) }
+        detail?.cast?.takeIf { it.isNotEmpty() }?.let { cast -> CastRow(cast, Modifier.readableWidth()) }
     }
 }
 
-/** Afiş alanı. "Fragmanı izle"ye basılınca yerini oynatıcıya bırakır. */
+/**
+ * Afiş alanı. "Fragmanı izle"ye basılınca yerini oynatıcıya bırakır.
+ * BoxWithConstraints ekranın genişliğini verir: yükseklik 16:9'dan hesaplanır ama tavanı aşamaz.
+ * Telefonda (411 dp) 231 dp çıkar, sınıra hiç değmez; yatay tablette 320 dp'de durur.
+ */
 @Composable
 private fun TrailerHeader(movie: Movie, trailer: Trailer?) {
     // Salt görsel durumlar: ViewModel'e değil ekrana ait (Hafta 3: UI Behavior).
@@ -226,24 +242,48 @@ private fun TrailerHeader(movie: Movie, trailer: Trailer?) {
     var hasFailed by rememberSaveable { mutableStateOf(false) }
     val context = LocalContext.current
 
-    if (isPlaying && trailer != null) {
-        TrailerPlayer(
-            videoKey = trailer.youtubeKey,
-            onError = { isPlaying = false; hasFailed = true },
-        )
-        return
+    BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        if (isPlaying && trailer != null) {
+            // Video kırpılamaz: oranı korunur, geniş ekranda ortada daha dar oynar.
+            TrailerPlayer(
+                videoKey = trailer.youtubeKey,
+                onError = { isPlaying = false; hasFailed = true },
+                modifier = Modifier.widthIn(max = PlayerMaxWidth),
+            )
+        } else {
+            Backdrop(
+                movie = movie,
+                trailer = trailer,
+                height = headerHeight(maxWidth),
+                imageBaseUrl = if (maxWidth > WideScreenWidth) BACKDROP_WIDE_BASE_URL else BACKDROP_BASE_URL,
+                hasFailed = hasFailed,
+                onPlay = { isPlaying = true },
+                onOpenYouTube = { trailer?.let { context.openInYouTube(it.youtubeKey) } },
+            )
+        }
     }
+}
 
+@Composable
+private fun Backdrop(
+    movie: Movie,
+    trailer: Trailer?,
+    height: Dp,
+    imageBaseUrl: String,
+    hasFailed: Boolean,
+    onPlay: () -> Unit,
+    onOpenYouTube: () -> Unit,
+) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .aspectRatio(16f / 9f)
+            .height(height)
             .background(MaterialTheme.colorScheme.surfaceVariant),
         contentAlignment = Alignment.Center,
     ) {
         (movie.backdropPath ?: movie.posterPath)?.let { path ->
             AsyncImage(
-                model = BACKDROP_BASE_URL + path,
+                model = imageBaseUrl + path,
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize(),
@@ -263,11 +303,11 @@ private fun TrailerHeader(movie: Movie, trailer: Trailer?) {
         if (trailer != null) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 if (hasFailed) {
-                    Button(onClick = { context.openInYouTube(trailer.youtubeKey) }, shape = MaterialTheme.shapes.small) {
+                    Button(onClick = onOpenYouTube, shape = MaterialTheme.shapes.small) {
                         Text(stringResource(R.string.detail_open_youtube))
                     }
                 } else {
-                    Button(onClick = { isPlaying = true }, shape = MaterialTheme.shapes.small) {
+                    Button(onClick = onPlay, shape = MaterialTheme.shapes.small) {
                         Icon(painterResource(R.drawable.ic_play), contentDescription = null, Modifier.size(18.dp))
                         Text(stringResource(R.string.detail_play_trailer), Modifier.padding(start = 8.dp))
                     }
@@ -342,8 +382,8 @@ private fun ExtrasError(error: DataError, onRetry: () -> Unit) {
 }
 
 @Composable
-private fun CastRow(cast: List<CastMember>) {
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+private fun CastRow(cast: List<CastMember>, modifier: Modifier = Modifier) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(
             text = stringResource(R.string.detail_cast),
             style = MaterialTheme.typography.labelSmall,
@@ -419,7 +459,8 @@ private fun Context.openInYouTube(videoKey: String) {
     }
 }
 
-@Preview(showBackground = true)
+@Preview(name = "Telefon", showBackground = true)
+@Preview(name = "Tablet", showBackground = true, device = "spec:width=1280dp,height=800dp,dpi=240")
 @Composable
 private fun DetailPreview() {
     IzTheme {
